@@ -1,0 +1,80 @@
+# Local development stack for claudecommunity.nl
+#
+#   docker compose up -d --build     start everything
+#   docker compose down              stop (database data is kept in ./data/mysql)
+#
+# Every value below has a working default, so no .env file is required.
+# Copy .env.example to .env to override ports, versions or credentials.
+
+name: claudecommunity
+
+services:
+  web:
+    build:
+      context: docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.4}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    volumes:
+      # The site itself: edit files in ./src and refresh the browser.
+      - ./src:/var/www/html
+      # Development PHP settings; restart the web container after editing.
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+    environment:
+      APP_ENV: dev
+      TZ: Europe/Amsterdam
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-claudecommunity}
+      DB_USER: ${DB_USER:-claudecommunity}
+      DB_PASSWORD: ${DB_PASSWORD:-claudecommunity}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      # For desktop clients (TablePlus, Sequel Ace, ...). 3308 on the host by
+      # default so it does not clash with a locally installed MySQL.
+      - "127.0.0.1:${DB_PORT:-3308}:3306"
+    volumes:
+      # Database files live on the host, not in the container or a named
+      # volume. Delete ./data/mysql to start over with an empty database.
+      - ./data/mysql:/var/lib/mysql
+    environment:
+      TZ: Europe/Amsterdam
+      MYSQL_DATABASE: ${DB_NAME:-claudecommunity}
+      MYSQL_USER: ${DB_USER:-claudecommunity}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-claudecommunity}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    healthcheck:
+      # Over TCP on purpose: during first-run initialisation MySQL only
+      # listens on its socket, so this stays unhealthy until it is really up.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8088}:80"
+    environment:
+      PMA_HOST: db
+      # Signs in automatically as root. Fine here because the port is bound
+      # to localhost only; never expose this service publicly.
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      db:
+        condition: service_healthy

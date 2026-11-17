@@ -1,0 +1,35 @@
+# Local environment overrides and secrets
+.env
+.env.*
+!.env.example
+
+# MySQL data files (bind-mounted from the db container)
+/data/*
+!/data/.gitkeep
+
+# Database dumps
+*.sql.gz
+/backups/
+
+# Composer / Node, should they be introduced later
+/vendor/
+/src/vendor/
+node_modules/
+
+# Logs and caches
+*.log
+.phpunit.result.cache
+.php-cs-fixer.cache
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Claude Code personal settings
+.claude/settings.local.json
