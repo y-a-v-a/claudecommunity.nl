@@ -1,13 +1,11 @@
 # claudecommunity.nl
 
-Website for the Dutch Claude community and its events.
+Website for the Dutch Claude community and its meetups: what is coming up, the
+track record of every edition so far, and the ambassadors who organise them.
 
-The site is plain PHP with MySQL, so it can run on ordinary shared hosting
-(it will be hosted at [oni.nl](https://www.oni.nl)). This repository contains
-the site source and a Docker setup to run it locally.
-
-> **Status:** project skeleton. There is one placeholder page and no data
-> model yet.
+The site is plain PHP with MySQL, without a framework or build step, so it can
+run on ordinary shared hosting (it will be hosted at [oni.nl](https://www.oni.nl)).
+This repository contains the site and a Docker setup to run it locally.
 
 ## Requirements
 
@@ -19,47 +17,128 @@ the site source and a Docker setup to run it locally.
 ```sh
 git clone git@github.com:y-a-v-a/claudecommunity.nl.git
 cd claudecommunity.nl
-docker compose up -d --build     # or: make up
+make setup
+```
+
+`make setup` starts the containers, creates the database tables and loads the
+ambassadors and meetups. Without `make`:
+
+```sh
+docker compose up -d --build
+docker compose exec web php bin/migrate.php
+docker compose exec web php bin/migrate.php seed
 ```
 
 Then open:
 
 | What       | URL                   | Notes                                    |
 | ---------- | --------------------- | ---------------------------------------- |
-| Site       | http://localhost:8080 | serves `src/`                            |
+| Site       | http://localhost:8080 | serves `src/public`                      |
 | phpMyAdmin | http://localhost:8088 | signed in as MySQL `root` automatically  |
 | MySQL      | `127.0.0.1:3308`      | for desktop clients; credentials below   |
 
 The first start takes a little longer: the PHP image is built and MySQL
-initialises its data directory. The placeholder page shows a small status
-panel that confirms PHP can reach the database.
-
-Stop everything with `docker compose down` (or `make down`). Your database
+initialises its data directory. Stop everything with `make down`; the database
 stays in place.
+
+## Pages
+
+| Address                 | What it shows                                              |
+| ----------------------- | ---------------------------------------------------------- |
+| `/`                     | Introduction, upcoming meetups, recent ones, ambassadors   |
+| `/meetups`              | Upcoming meetups and the full track record, per year       |
+| `/meetups?city=…`       | The same, for one city                                     |
+| `/meetups/{slug}`       | One meetup                                                 |
+| `/ambassadors`          | All ambassadors                                            |
+| `/ambassadors/{slug}`   | One ambassador and the meetups they were involved in       |
+| `/about`                | What the community is and how to join in                   |
+| `/meetups.ics`          | Calendar feed of upcoming meetups                          |
+| `/sitemap.xml`          | Sitemap for search engines                                 |
+
+## Data model
+
+Two kinds of records and a link between them. The schema is in
+[`src/database/migrations`](src/database/migrations).
+
+**Meetup** (`meetups`)
+
+| Column       | Meaning                                                                    |
+| ------------ | -------------------------------------------------------------------------- |
+| `slug`       | Address of the meetup page, for example `2026-10-29-amsterdam`             |
+| `title`      | Name of the meetup                                                         |
+| `location`   | Venue and street                                                           |
+| `city`       | City; used for filtering and statistics                                    |
+| `image`      | File name in `src/public/assets/meetups`, or empty for a generated poster  |
+| `luma_url`   | The Luma event page                                                        |
+| `starts_at`  | Date and start time, local time in Europe/Amsterdam                        |
+| `ends_at`    | End time, optional                                                         |
+| `summary`    | Short text                                                                 |
+
+**Ambassador** (`ambassadors`)
+
+| Column         | Meaning                                              |
+| -------------- | ---------------------------------------------------- |
+| `slug`         | Address of the ambassador page                       |
+| `name`         | Full name                                            |
+| `linkedin_url` | LinkedIn profile, optional                           |
+| `discipline`   | Focus area, for example "Claude for Developers"      |
+| `city`         | Home base                                            |
+
+**Involvement** (`meetup_ambassador`) connects a meetup to the ambassadors
+involved in it; `position` sets their order on the page.
+
+Whether a meetup counts as upcoming or past follows from its date, so nothing
+needs to be changed after an event has taken place.
+
+### Adding or changing content
+
+For now, content is managed in the database directly; there is no admin
+screen yet.
+
+- **Locally:** use phpMyAdmin at http://localhost:8088, or `make mysql`.
+- **In the repository:** the current ambassadors and meetups live in
+  [`src/database/seeds`](src/database/seeds). Edit those files and run
+  `make seed`. Seeds match rows on `slug`, so running them again updates
+  existing rows instead of duplicating them.
+- **Images:** put a 16:10 picture (1280 × 800 works well, WebP or JPEG) in
+  `src/public/assets/meetups` and store its file name in the `image` column.
+  Meetups without an image get a generated poster with the city in block letters.
+
+### Changing the schema
+
+Add a new numbered `.sql` file to `src/database/migrations` and run
+`make migrate`. Applied migrations are remembered in the `schema_migrations`
+table, so each file runs once. Never edit a migration that has already been
+applied somewhere; add a new one.
 
 ## Repository layout
 
 ```
 .
-├── compose.yaml          Docker Compose stack: web, db, phpmyadmin
-├── docker/
-│   └── php/
-│       ├── Dockerfile    PHP + Apache image with the MySQL and intl extensions
-│       └── php.ini       development PHP settings
-├── src/                  the website; this is the web root
-│   └── index.php
-├── data/
-│   └── mysql/            MySQL data files (created on first start, git-ignored)
-├── .env.example          optional local overrides
-└── Makefile              shortcuts, run `make` to list them
+├── compose.yaml              Docker Compose stack: web, db, phpmyadmin
+├── docker/php/               PHP + Apache image, virtual host, dev php.ini
+├── data/mysql/               MySQL data files (created on first start, git-ignored)
+├── Makefile                  shortcuts, run `make` to list them
+└── src/                      everything that gets deployed
+    ├── public/               the web root, and the only directory served
+    │   ├── index.php         front controller and routes
+    │   ├── .htaccess         rewrites, security headers, caching
+    │   └── assets/           css, fonts, images
+    ├── app/                  PHP classes
+    │   ├── Controller/       one method per page
+    │   ├── Repository/       database queries
+    │   ├── Model/            Meetup and Ambassador
+    │   ├── Ascii/            block letters, Clawd, posters and the skyline
+    │   ├── View/             template rendering
+    │   └── Support/          config, database connection, router, helpers
+    ├── templates/            page templates and partials
+    ├── database/             migrations and seed data
+    ├── bin/                  command line scripts: migrate.php, check.php
+    └── config/               config.example.php for production
 ```
 
-### `src/` is the web root
-
-`./src` is mounted into the web container at `/var/www/html`. Edit a file,
-refresh the browser; no rebuild or restart needed. Everything in `src/` is
-publicly reachable, both locally and once deployed, so keep secrets and
-anything that should not be served out of it.
+`./src` is mounted into the web container, so edits show up on the next page
+load; no rebuild or restart needed.
 
 ### The database lives on the host
 
@@ -70,10 +149,30 @@ rebuilt freely without losing data. The directory is git-ignored.
 To start again with an empty database:
 
 ```sh
-docker compose down
+make down
 rm -rf data/mysql
-docker compose up -d
+make setup
 ```
+
+## Design notes
+
+The look borrows from Claude's warm paper-and-clay palette and from the Claude
+Code terminal, while staying clearly its own thing:
+
+- **Block letters.** Page titles are drawn in the "ANSI Shadow" style of
+  terminal banners. They are generated as SVG by `App\Ascii\Banner` rather
+  than printed as characters, so they look identical on every device.
+- **Clawd.** The pixel creature from the Claude Code terminal appears in the
+  header, the home page, the footer skyline, posters and the error pages. It
+  is drawn by `App\Ascii\Clawd` on the same pixel grid as in the terminal.
+- **Readable text.** Body text is set in a sans-serif (Instrument Sans) and
+  headings in a serif (Fraunces). Monospaced type (JetBrains Mono) is kept for
+  small labels, dates and buttons.
+- **Light and dark.** The site follows the visitor's system setting.
+- **No JavaScript, no third parties.** Fonts are served from the site itself,
+  there are no cookies and no trackers, and a strict Content-Security-Policy
+  in `.htaccess` enforces this. One consequence: inline `style` attributes and
+  `<style>`/`<script>` blocks do not work; put styling in `site.css`.
 
 ## Configuration
 
@@ -94,45 +193,60 @@ credentials, copy `.env.example` to `.env` and edit it:
 
 All ports are bound to `127.0.0.1`, so nothing is reachable from the network.
 
-Two things to know:
-
 - After changing `PHP_VERSION`, rebuild with `docker compose up -d --build`.
 - The `DB_*` values are only applied when `data/mysql` is first created.
   Changing them later requires resetting the database as described above.
 
-Inside the web container PHP receives its settings as environment variables:
-`APP_ENV` (`dev`), `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and
-`DB_PASSWORD`. Read them with `getenv()`, as `src/index.php` does.
-
 ## Everyday commands
 
-| Command      | What it does                                   |
-| ------------ | ---------------------------------------------- |
-| `make up`    | build if needed and start the stack            |
-| `make down`  | stop the stack                                 |
-| `make logs`  | follow the logs of all containers              |
-| `make ps`    | show container status                          |
-| `make shell` | open a shell in the web container              |
-| `make mysql` | open a MySQL prompt on the development database |
-| `make dump`  | write a gzipped database dump to `./backups`   |
-| `make lint`  | syntax-check all PHP files in `src/`           |
-| `make build` | rebuild the web image from scratch             |
+| Command        | What it does                                              |
+| -------------- | --------------------------------------------------------- |
+| `make setup`   | start the stack, create the tables, load the data         |
+| `make up`      | build if needed and start the stack                       |
+| `make down`    | stop the stack                                            |
+| `make migrate` | apply new database migrations                             |
+| `make seed`    | load or refresh the seed data                             |
+| `make check`   | syntax-check the PHP and request every page of the site   |
+| `make logs`    | follow the logs of all containers                         |
+| `make shell`   | open a shell in the web container                         |
+| `make mysql`   | open a MySQL prompt on the development database           |
+| `make dump`    | write a gzipped database dump to `./backups`              |
 
 ## Deployment
 
-Not set up yet. The intent is that the contents of `src/` are what gets
-uploaded to the web root at the hosting provider. Still to be decided:
+Not automated yet. The site needs PHP 8.1 or newer with the `pdo_mysql` and
+`intl` extensions, and MySQL 8 or MariaDB 10.4 or newer.
 
-- **Versions.** The defaults here (PHP 8.4, MySQL 8.4) are a starting point
-  and have not been checked against what oni.nl offers. Set `PHP_VERSION` and
-  `MYSQL_VERSION` to match once the hosting package is known. If the host
-  runs MariaDB, swap the `db` image in `compose.yaml` for `mariadb`.
-- **Production configuration.** Locally the database credentials arrive as
-  environment variables. Shared hosting usually has no such mechanism, so
-  production will need something like a config file outside the web root.
-- **Schema and migrations.** To be added together with the data model.
-- **How files get there.** SFTP, Git-based deploy or a CI job.
+1. Upload the contents of `src/` to the server.
+2. Point the domain's document root at the `public` directory. If the host
+   only offers a fixed folder such as `public_html`, upload the contents of
+   `public/` there, put the other directories next to it, and adjust the one
+   `require` path at the top of `index.php`.
+3. Copy `config/config.example.php` to `config/config.php` and fill in the
+   database credentials from the hosting control panel.
+4. Create the tables and load the data: run `php bin/migrate.php` and
+   `php bin/migrate.php seed` over SSH, or import the files from
+   `database/migrations` and then `database/seeds` through phpMyAdmin.
 
-## Contributing
+If every page returns a "500 Internal Server Error" right after uploading,
+the host probably does not allow `Options` in `.htaccess`; remove the
+`Options -Indexes` line from `public/.htaccess`.
 
-Work happens on `main` for now. Run `make lint` before committing PHP changes.
+Still open:
+
+- The PHP and MySQL versions used locally (both 8.4) have not been checked
+  against what oni.nl offers. Set `PHP_VERSION` and `MYSQL_VERSION` in `.env`
+  to match once the hosting package is known.
+- How files get to the server: SFTP, Git-based deploy or a CI job.
+- An admin screen, so ambassadors can add their own meetups without touching
+  the database.
+
+## Credits
+
+Meetup data comes from the public Luma event pages and from
+[y-a-v-a/claude-code-meetup](https://github.com/y-a-v-a/claude-code-meetup).
+Fonts are open source; see
+[`src/public/assets/fonts/LICENSES.md`](src/public/assets/fonts/LICENSES.md).
+
+This is an independent community project, not an official Anthropic website.
+Claude is a trademark of Anthropic.

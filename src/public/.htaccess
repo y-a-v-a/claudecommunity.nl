@@ -1,0 +1,44 @@
+# Send everything that is not an existing file to the front controller.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Without mod_rewrite, fall back to Apache's own mechanism for the same thing.
+<IfModule !mod_rewrite.c>
+    FallbackResource /index.php
+</IfModule>
+
+Options -Indexes
+AddDefaultCharset UTF-8
+
+# Do not let Apache add a slash to directory names such as /assets: the front
+# controller removes trailing slashes, and the two would redirect in circles.
+<IfModule mod_dir.c>
+    DirectorySlash Off
+</IfModule>
+
+<IfModule mod_headers.c>
+    # The site runs no JavaScript and loads nothing from other domains.
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), interest-cohort=()"
+
+    # Asset URLs carry a version suffix, so they can be cached for a long time.
+    <FilesMatch "\.(css|woff2|svg|png|jpg|jpeg|webp|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+    AddType image/webp .webp
+    AddType image/svg+xml .svg
+    AddType text/calendar .ics
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/calendar image/svg+xml application/json application/xml
+</IfModule>

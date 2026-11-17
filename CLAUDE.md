@@ -1,25 +1,51 @@
 # claudecommunity.nl
 
-Website for the Dutch Claude community and its events. Plain PHP + MySQL,
-destined for shared hosting at oni.nl. See README.md for setup and layout.
+Website for the Dutch Claude community: meetups (upcoming and track record) and
+the ambassadors who organise them. Plain PHP + MySQL, destined for shared
+hosting at oni.nl. See README.md for setup, pages, data model and layout.
 
 ## Constraints
 
-- Target is shared hosting: no long-running processes, no Node at runtime, no
-  root access. Anything in `src/` must run on stock PHP with Apache.
-- `src/` is the web root and is served publicly in full. No secrets, dumps or
-  tooling in there.
-- Only use PHP extensions that are installed in `docker/php/Dockerfile`, and
-  only add extensions there that the production host also provides.
-- Visitor-facing text is Dutch (`lang="nl"`). Code, comments, commits and
-  documentation are English.
-- No data model has been decided yet; do not introduce tables or an ORM
-  without it being asked for.
+- Target is shared hosting: no Composer, no framework, no Node, no build step,
+  no long-running processes. Code must run on PHP 8.1+ with only the
+  extensions installed in `docker/php/Dockerfile` (pdo_mysql, mysqli, intl).
+- Only `src/public` is served. Application code, templates, config and SQL
+  live next to it under `src/` and must stay out of the web root.
+- A strict Content-Security-Policy (`src/public/.htaccess`) forbids inline
+  styles, `<style>` blocks and all JavaScript. Styling goes in
+  `src/public/assets/css/site.css`; SVG presentation is set through classes.
+- Nothing is loaded from other domains: fonts are self-hosted, no trackers.
+- Every dynamic value in a template goes through `e()`.
+- The site is in English (the meetups are too), with the odd Dutch touch.
+  Code, comments, commits and documentation are English.
+- Schema changes are new numbered files in `src/database/migrations`; never
+  edit a migration that has already been applied. SQL must run on both
+  MySQL 8 and MariaDB.
+
+## Design
+
+- Palette: warm paper, clay orange, Delft blue as the second accent. Light and
+  dark themes via `prefers-color-scheme`, tokens at the top of `site.css`.
+- ASCII is the theme, not the subject: block-letter page titles
+  (`App\Ascii\Banner`), small monospaced labels, double-line borders, hard
+  offset shadows. Body text stays sans-serif for readability.
+- Clawd (`App\Ascii\Clawd`) is drawn on the same 18 x 5 pixel grid as in the
+  Claude Code terminal. Keep that silhouette when adding poses.
+- The site must stay visibly a community project, not an Anthropic property:
+  no Anthropic logos or wordmarks, and the footer disclaimer stays.
+
+## Content and people
+
+- Only list someone as an ambassador when a public source says they are one.
+  Co-hosts and speakers are mentioned in a meetup's summary instead.
+- Meetup texts are short summaries in our own words, based on the public Luma
+  pages. Do not publish venue details that Luma only shows to registered guests.
 
 ## Working locally
 
-- `make up` starts the stack: site on :8080, phpMyAdmin on :8088, MySQL on :3308.
-- `make lint` syntax-checks PHP. Verify page changes with
-  `curl -s http://localhost:8080/`.
+- `make setup` starts everything: site on :8080, phpMyAdmin on :8088, MySQL on :3308.
+- `make check` lints the PHP and requests every page; run it before committing.
+- Look at pages in a browser at phone and desktop width, in light and dark,
+  after changing templates or CSS.
 - MySQL data is bind-mounted at `./data/mysql` (git-ignored). Never delete it
   without asking; it is the only copy of the local database.

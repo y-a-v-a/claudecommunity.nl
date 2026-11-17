@@ -9,10 +9,13 @@ COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensio
 # Keep this list to extensions that are also available in production.
 RUN install-php-extensions pdo_mysql mysqli intl
 
-# mod_rewrite and mod_headers so .htaccess rules behave as on shared hosting.
-RUN a2enmod rewrite headers \
+# mod_rewrite, mod_headers and mod_expires so .htaccess rules behave as on
+# shared hosting.
+RUN a2enmod rewrite headers expires \
     && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
     && a2enconf servername \
     && cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 
-WORKDIR /var/www/html
+COPY vhost.conf /etc/apache2/sites-available/000-default.conf
+
+WORKDIR /var/www/site

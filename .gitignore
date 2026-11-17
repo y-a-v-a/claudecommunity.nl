@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Production configuration with database credentials
+/src/config/config.php
+
 # MySQL data files (bind-mounted from the db container)
 /data/*
 !/data/.gitkeep
