@@ -157,7 +157,17 @@ make setup
 ## Design notes
 
 The look borrows from Claude's warm paper-and-clay palette and from the Claude
-Code terminal, while staying clearly its own thing:
+Code terminal, while staying clearly its own thing. Compared with
+anthropic.com and claude.com:
+
+| | Anthropic and Claude | This site |
+| --- | --- | --- |
+| Page and ink | ivory `#faf9f5` on slate `#141413`, and the reverse on dark pages | a yellower paper `#f5f0e6` on `#1c1a17`, and the reverse in dark mode |
+| Headings | Anthropic Serif, weight 400 to 500 | Fraunces, weight 500 |
+| Body text | Anthropic Sans, 17px | Instrument Sans, 17px |
+| Accent | clay | clay, plus Delft blue as a second accent |
+| Shapes | soft pills and 8px rounded buttons | square corners, double borders, hard offset shadows |
+| Identity | the Claude spark and wordmark | block-letter titles and Clawd; no Anthropic or Claude logo |
 
 - **Block letters.** Page titles are drawn in the "ANSI Shadow" style of
   terminal banners. They are generated as SVG by `App\Ascii\Banner` rather

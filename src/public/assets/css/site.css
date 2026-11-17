@@ -4,6 +4,16 @@
  * sans-serif for comfortable reading; the terminal flavour comes from the
  * block-letter banners, small monospaced labels, double-line borders and
  * hard "pixel" shadows.
+ *
+ * Reference points, checked against anthropic.com and claude.com:
+ *   borrowed   an off-white page with near-black ink (theirs: #faf9f5 on
+ *              #141413) and its dark mirror image; serif headings at a
+ *              medium weight with slightly tight tracking; 17px sans-serif
+ *              body text; muted grey for secondary text; clay as the accent.
+ *   our own    a yellower paper tone, Fraunces and Instrument Sans instead of
+ *              the Anthropic typefaces, Delft blue as a second accent, square
+ *              corners with double borders and hard shadows instead of soft
+ *              pills, block-letter titles, and no Claude or Anthropic logo.
  */
 
 /* ---------------------------------------------------------------- fonts */
@@ -130,7 +140,7 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 560;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.012em;
   text-wrap: balance;
@@ -592,7 +602,7 @@ a:hover {
 .stats dd {
   font-family: var(--serif);
   font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
-  font-weight: 560;
+  font-weight: 500;
   line-height: 1.1;
 }
 
@@ -1279,7 +1289,7 @@ a:hover {
 .pager__title {
   font-family: var(--serif);
   font-size: 1.1875rem;
-  font-weight: 560;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -1358,7 +1368,7 @@ a:hover {
 .timeline__title {
   font-family: var(--serif);
   font-size: 1.1875rem;
-  font-weight: 560;
+  font-weight: 500;
   line-height: 1.3;
   text-decoration: none;
 }
@@ -1469,7 +1479,7 @@ a:hover {
 .steps dt {
   font-family: var(--serif);
   font-size: 1.1875rem;
-  font-weight: 560;
+  font-weight: 500;
 }
 
 .steps dd {
