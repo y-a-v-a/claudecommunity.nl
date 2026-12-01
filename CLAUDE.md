@@ -1,6 +1,6 @@
 # claudecommunity.nl
 
-Website for the Dutch Claude community: meetups (upcoming and track record) and
+Website for the Dutch Claude Community: meetups (upcoming and track record) and
 the ambassadors who organise them. Plain PHP + MySQL, destined for shared
 hosting at oni.nl. See README.md for setup, pages, data model and layout.
 
@@ -16,6 +16,8 @@ hosting at oni.nl. See README.md for setup, pages, data model and layout.
   `src/public/assets/css/site.css`; SVG presentation is set through classes.
 - Nothing is loaded from other domains: fonts are self-hosted, no trackers.
 - Every dynamic value in a template goes through `e()`.
+- Write the name as "Claude Community", both words capitalised, the way
+  Anthropic does; never "Claude community" or "claude community".
 - The site is in English (the meetups are too), with the odd Dutch touch.
   Code, comments, commits and documentation are English.
 - Schema changes are new numbered files in `src/database/migrations`; never

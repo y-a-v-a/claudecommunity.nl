@@ -47,7 +47,7 @@ final class MeetupController
             'total' => array_sum($cities),
         ], [
             'title' => $city === null ? 'Meetups' : 'Meetups in ' . $city,
-            'description' => 'Upcoming Claude community meetups in the Netherlands, and the full track record of every edition so far.',
+            'description' => 'Upcoming Claude Community meetups in the Netherlands, and the full track record of every edition so far.',
             'nav' => 'meetups',
             'path' => '/meetups' . ($city === null ? '' : '?city=' . slugify($city)),
         ]);

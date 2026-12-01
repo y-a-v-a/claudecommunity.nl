@@ -1,6 +1,6 @@
 # claudecommunity.nl
 
-Website for the Dutch Claude community and its meetups: what is coming up, the
+Website for the Dutch Claude Community and its meetups: what is coming up, the
 track record of every edition so far, and the ambassadors who organise them.
 
 The site is plain PHP with MySQL, without a framework or build step, so it can

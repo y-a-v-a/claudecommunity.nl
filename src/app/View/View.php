@@ -53,7 +53,7 @@ final class View
             'content' => self::render($template, $data),
             'title' => $page['title'] ?? null,
             'description' => $page['description']
-                ?? 'The Dutch Claude community: meetups, talks and good company for everyone who builds, works or tinkers with Claude.',
+                ?? 'The Dutch Claude Community: meetups, talks and good company for everyone who builds, works or tinkers with Claude.',
             'nav' => $page['nav'] ?? '',
             'path' => isset($page['path']) ? (string) strtok($page['path'], '?') : null,
             'canonical' => isset($page['path']) ? $this->absoluteUrl($page['path']) : null,

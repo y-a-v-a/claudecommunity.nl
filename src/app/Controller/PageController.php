@@ -37,7 +37,7 @@ final class PageController
             'upcoming' => $this->meetups->upcoming(),
         ], [
             'title' => 'About',
-            'description' => 'What the Dutch Claude community is, who runs it, what happens at a meetup and how to join in.',
+            'description' => 'What the Dutch Claude Community is, who runs it, what happens at a meetup and how to join in.',
             'nav' => 'about',
             'path' => '/about',
         ]);

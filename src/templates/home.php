@@ -20,7 +20,7 @@ $next = $upcoming[0] ?? null;
   <div class="wrap hero__grid">
     <div class="hero__text">
       <p class="hello"><span class="hello__mark" aria-hidden="true">xxx</span> Meetups in the Netherlands</p>
-      <h1 class="hero__title">The <em>Dutch</em> Claude community</h1>
+      <h1 class="hero__title">The <em>Dutch</em> Claude Community</h1>
       <p class="lead">
         Meetups, talks and good company for everyone in the Netherlands who builds, works or
         tinkers with Claude. Organised by volunteer ambassadors, free to attend, open to all levels.

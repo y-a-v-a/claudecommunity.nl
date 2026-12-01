@@ -20,7 +20,7 @@ use App\Ascii\Skyline;
  */
 
 $siteName = 'Claude Community NL';
-$fullTitle = $title === null ? $siteName . ' · Meetups for the Dutch Claude community' : $title . ' · ' . $siteName;
+$fullTitle = $title === null ? $siteName . ' · Meetups for the Dutch Claude Community' : $title . ' · ' . $siteName;
 
 $links = [
     'meetups' => ['/meetups', 'Meetups'],
@@ -66,7 +66,7 @@ $links = [
     <div class="wrap site-header__inner">
       <a class="brand" href="/" aria-label="<?= e($siteName) ?>, home">
         <?= Motif::svg('sprig', 'brand__mark') ?>
-        <span class="brand__name">claude community<span class="brand__tld">.nl</span></span>
+        <span class="brand__name">Claude Community<span class="brand__tld"> NL</span></span>
       </a>
       <nav class="site-nav" aria-label="Main">
 <?php foreach ($links as $key => [$href, $label]): ?>
@@ -87,7 +87,7 @@ $links = [
     <div class="site-footer__body">
       <div class="wrap site-footer__grid">
         <div>
-          <p class="site-footer__name">claude community<span class="brand__tld">.nl</span></p>
+          <p class="site-footer__name">Claude Community<span class="brand__tld"> NL</span></p>
           <p>Meetups for everyone in the Netherlands who builds, works or tinkers with Claude.</p>
         </div>
         <nav class="site-footer__nav" aria-label="Footer">

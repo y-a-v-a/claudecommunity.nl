@@ -18,7 +18,7 @@ $next = $upcoming[0] ?? null;
 ?>
 <?= partial('page-head', [
     'word' => 'ABOUT',
-    'title' => 'About the Dutch Claude community',
+    'title' => 'About the Dutch Claude Community',
     'lead' => 'A community of people in the Netherlands who are curious about Claude and like to compare notes in person: '
         . 'what works, what does not, and what is just plain weird.',
 ]) ?>
