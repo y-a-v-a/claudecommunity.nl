@@ -26,13 +26,17 @@ hosting at oni.nl. See README.md for setup, pages, data model and layout.
 
 - Palette: warm paper, clay orange, Delft blue as the second accent. Light and
   dark themes via `prefers-color-scheme`, tokens at the top of `site.css`.
-- ASCII is the theme, not the subject: block-letter page titles
-  (`App\Ascii\Banner`), small monospaced labels, double-line borders, hard
-  offset shadows. Body text stays sans-serif for readability.
-- Clawd (`App\Ascii\Clawd`) is drawn on the same 18 x 5 pixel grid as in the
-  Claude Code terminal. Keep that silhouette when adding poses.
-- The site must stay visibly a community project, not an Anthropic property:
-  no Anthropic logos or wordmarks, and the footer disclaimer stays.
+- ASCII is the theme, not the subject: page titles and pictures cross-stitched
+  out of x's like an embroidery sampler (`App\Ascii\Stitch`, `Banner`,
+  `Motif`), a typed skyline in the footer, small monospaced labels,
+  double-line borders, hard offset shadows. Body text stays sans-serif.
+- All artwork is our own. Never add Anthropic or Claude artwork: no Clawd
+  mascot or anything resembling it, no Claude spark or star glyphs such as ✻,
+  no logos or wordmarks, no block-letter banner in the style of the Claude
+  Code terminal, and do not draw the word "Claude" as artwork (plain text
+  only). New motifs should be Dutch or community themed.
+- The site must stay visibly a community project, not an Anthropic property;
+  the footer disclaimer stays.
 
 ## Content and people
 

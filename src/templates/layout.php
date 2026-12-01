@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Ascii\Clawd;
+use App\Ascii\Motif;
 use App\Ascii\Poster;
 use App\Ascii\Skyline;
 
@@ -65,7 +65,7 @@ $links = [
   <header class="site-header">
     <div class="wrap site-header__inner">
       <a class="brand" href="/" aria-label="<?= e($siteName) ?>, home">
-        <?= Clawd::svg('idle', 'brand__clawd') ?>
+        <?= Motif::svg('sprig', 'brand__mark') ?>
         <span class="brand__name">claude community<span class="brand__tld">.nl</span></span>
       </a>
       <nav class="site-nav" aria-label="Main">
@@ -83,7 +83,6 @@ $links = [
   <footer class="site-footer">
     <div class="skyline" aria-hidden="true">
       <pre class="skyline__art"><?= e(Skyline::text()) ?></pre>
-      <?= Clawd::svg('tulip', 'skyline__clawd') ?>
     </div>
     <div class="site-footer__body">
       <div class="wrap site-footer__grid">
@@ -103,7 +102,7 @@ $links = [
         </p>
       </div>
       <div class="wrap">
-        <p class="site-footer__colophon"><span aria-hidden="true">✻</span> Made in the Netherlands, with Claude Code. <span lang="nl">Tot ziens!</span></p>
+        <p class="site-footer__colophon"><span aria-hidden="true">xxx</span> Made in the Netherlands, with Claude Code. <span lang="nl">Tot ziens!</span></p>
       </div>
     </div>
   </footer>

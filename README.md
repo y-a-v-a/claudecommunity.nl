@@ -102,7 +102,7 @@ screen yet.
   existing rows instead of duplicating them.
 - **Images:** put a 16:10 picture (1280 × 800 works well, WebP or JPEG) in
   `src/public/assets/meetups` and store its file name in the `image` column.
-  Meetups without an image get a generated poster with the city in block letters.
+  Meetups without an image get a generated poster with the city in stitched letters.
 
 ### Changing the schema
 
@@ -128,7 +128,7 @@ applied somewhere; add a new one.
     │   ├── Controller/       one method per page
     │   ├── Repository/       database queries
     │   ├── Model/            Meetup and Ambassador
-    │   ├── Ascii/            block letters, Clawd, posters and the skyline
+    │   ├── Ascii/            stitched lettering and motifs, posters, the skyline
     │   ├── View/             template rendering
     │   └── Support/          config, database connection, router, helpers
     ├── templates/            page templates and partials
@@ -156,8 +156,9 @@ make setup
 
 ## Design notes
 
-The look borrows from Claude's warm paper-and-clay palette and from the Claude
-Code terminal, while staying clearly its own thing. Compared with
+The look borrows the warm paper-and-clay mood of Claude's own sites, while
+staying clearly its own thing. All artwork on the site was drawn for it; it
+uses no logo, mascot or other artwork of Claude or Anthropic. Compared with
 anthropic.com and claude.com:
 
 | | Anthropic and Claude | This site |
@@ -167,14 +168,20 @@ anthropic.com and claude.com:
 | Body text | Anthropic Sans, 17px | Instrument Sans, 17px |
 | Accent | clay | clay, plus Delft blue as a second accent |
 | Shapes | soft pills and 8px rounded buttons | square corners, double borders, hard offset shadows |
-| Identity | the Claude spark and wordmark | block-letter titles and Clawd; no Anthropic or Claude logo |
+| Identity | the Claude spark and wordmark | cross-stitched titles, tulips and a windmill; no Anthropic or Claude logo, mascot or terminal art |
 
-- **Block letters.** Page titles are drawn in the "ANSI Shadow" style of
-  terminal banners. They are generated as SVG by `App\Ascii\Banner` rather
-  than printed as characters, so they look identical on every device.
-- **Clawd.** The pixel creature from the Claude Code terminal appears in the
-  header, the home page, the footer skyline, posters and the error pages. It
-  is drawn by `App\Ascii\Clawd` on the same pixel grid as in the terminal.
+- **Stitched lettering.** Page titles are built from x's, like the alphabet
+  on a Dutch embroidery sampler (a *merklap*) or a line-printer banner. The
+  alphabet is our own (`App\Ascii\SamplerFont`) and is drawn as SVG by
+  `App\Ascii\Stitch` rather than printed as characters, so it looks
+  identical on every device.
+- **Motifs.** Tulips, a windmill and canal houses, stitched the same way
+  (`App\Ascii\Motif`), appear in the header, the sampler on the home page,
+  posters and the about page. The footer has a skyline typed in plain ASCII
+  (`App\Ascii\Skyline`).
+- **What is deliberately absent.** Clawd (the Claude Code mascot), the Claude
+  spark, the block-letter banner of the Claude Code terminal, and the word
+  "Claude" set as artwork. The name only appears as ordinary text.
 - **Readable text.** Body text is set in a sans-serif (Instrument Sans) and
   headings in a serif (Fraunces). Monospaced type (JetBrains Mono) is kept for
   small labels, dates and buttons.

@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Ascii\Banner;
-use App\Ascii\Clawd;
+use App\Ascii\Motif;
 use App\Model\Ambassador;
 use App\Model\Meetup;
 
@@ -20,11 +19,8 @@ $next = $upcoming[0] ?? null;
 <section class="hero">
   <div class="wrap hero__grid">
     <div class="hero__text">
-      <p class="hello"><span class="hello__star" aria-hidden="true">✻</span> Welcome to the Dutch Claude community</p>
-      <h1 class="hero__title">
-        <span class="visually-hidden">Claude Community Nederland</span>
-        <?= Banner::svg("CLAUDE\nCOMMUNITY", 'hero__banner') ?>
-      </h1>
+      <p class="hello"><span class="hello__mark" aria-hidden="true">xxx</span> Meetups in the Netherlands</p>
+      <h1 class="hero__title">The <em>Dutch</em> Claude community</h1>
       <p class="lead">
         Meetups, talks and good company for everyone in the Netherlands who builds, works or
         tinkers with Claude. Organised by volunteer ambassadors, free to attend, open to all levels.
@@ -37,15 +33,8 @@ $next = $upcoming[0] ?? null;
       </p>
     </div>
 
-    <div class="hero__mascot" aria-hidden="true">
-      <p class="bubble">Hoi! Kom je ook?</p>
-      <div class="hero__stage">
-        <pre class="hero__tulips">@  @
-|/ |/</pre>
-        <?= Clawd::svg('wave', 'hero__clawd') ?>
-        <pre class="hero__tulips">@
-|/</pre>
-      </div>
+    <div class="hero__sampler" aria-hidden="true">
+      <?= Motif::sampler($stats['since'] === null ? null : (int) $stats['since']->format('Y')) ?>
     </div>
   </div>
 
@@ -85,7 +74,7 @@ $next = $upcoming[0] ?? null;
 
 <?php if ($upcoming === []): ?>
     <div class="empty">
-      <?= Clawd::svg('idle', 'empty__clawd') ?>
+      <?= Motif::svg('tulip', 'empty__motif') ?>
       <p><strong>Nothing on the calendar right now.</strong> New meetups are announced here as soon as a date and a venue are set.</p>
     </div>
 <?php else: ?>

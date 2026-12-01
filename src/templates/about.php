@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Ascii\Clawd;
+use App\Ascii\Motif;
 use App\Model\Ambassador;
 use App\Model\Meetup;
 
@@ -120,8 +120,9 @@ $next = $upcoming[0] ?? null;
         tracking and loads nothing from other parties.
       </p>
       <p>
-        The little creature you see around the site is Clawd, who usually lives in the Claude Code
-        terminal. The block letters are a nod to the same place.
+        The titles and the tulips are cross-stitched, one x at a time, the way letters and
+        flowers are embroidered on a traditional Dutch sampler. The row of canal houses at the
+        bottom of each page is typed with an ordinary keyboard.
       </p>
     </section>
   </div>
@@ -153,8 +154,10 @@ $next = $upcoming[0] ?? null;
     </div>
 <?php endif; ?>
 
-    <div class="about__clawd" aria-hidden="true">
-      <?= Clawd::svg('tulip') ?>
+    <div class="about__motif" aria-hidden="true">
+      <?= Motif::svg('tulip') ?>
+      <?= Motif::svg('mill') ?>
+      <?= Motif::svg('tulip') ?>
     </div>
   </aside>
 </div>

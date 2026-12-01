@@ -75,7 +75,7 @@ try {
     $response = $view->page('error', [
         'code' => '404',
         'heading' => 'This page wandered off',
-        'message' => 'Clawd looked everywhere, but there is nothing at this address. It may have moved, or the link may be mistyped.',
+        'message' => 'We cycled along every canal, but there is nothing at this address. It may have moved, or the link may be mistyped.',
     ], ['title' => 'Page not found'], 404);
 } catch (Throwable $exception) {
     error_log((string) $exception);

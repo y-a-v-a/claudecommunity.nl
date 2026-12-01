@@ -1,9 +1,10 @@
 /* claudecommunity.nl
  *
  * Warm paper, clay orange and a touch of Delft blue. Body text is set in a
- * sans-serif for comfortable reading; the terminal flavour comes from the
- * block-letter banners, small monospaced labels, double-line borders and
- * hard "pixel" shadows.
+ * sans-serif for comfortable reading. The character of the site comes from
+ * typed and stitched art: titles and pictures cross-stitched out of x's like
+ * a Dutch embroidery sampler, a skyline typed in plain ASCII, small
+ * monospaced labels, double-line borders and hard offset shadows.
  *
  * Reference points, checked against anthropic.com and claude.com:
  *   borrowed   an off-white page with near-black ink (theirs: #faf9f5 on
@@ -13,7 +14,8 @@
  *   our own    a yellower paper tone, Fraunces and Instrument Sans instead of
  *              the Anthropic typefaces, Delft blue as a second accent, square
  *              corners with double borders and hard shadows instead of soft
- *              pills, block-letter titles, and no Claude or Anthropic logo.
+ *              pills, cross-stitched titles and tulips, and no logo, mascot or
+ *              other artwork of Claude or Anthropic.
  */
 
 /* ---------------------------------------------------------------- fonts */
@@ -77,6 +79,7 @@
   --shadow: #1c1a17;
   --stem: #4d7c4a;
   --tulip: #c8334a;
+  --thread: #b3492b;
 
   --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -102,6 +105,7 @@
     --shadow: #8c4a32;
     --stem: #7fae7b;
     --tulip: #e4576d;
+    --thread: #e58a69;
   }
 }
 
@@ -233,68 +237,54 @@ a:hover {
   text-wrap: pretty;
 }
 
-/* ------------------------------------------------- banners and the mascot */
+/* --------------------------------------------------------------- stitches */
 
-.banner {
+/* Lettering and pictures are cross-stitched: App\Ascii\Stitch draws every
+   cell as an "x". The colours are set here, per thread. */
+
+.stitched {
   display: block;
+  max-width: 100%;
   height: auto;
-}
-
-.banner__blocks {
-  fill: var(--clay);
-}
-
-.banner__shadow {
-  stroke: var(--ink);
-  opacity: 0.8;
-}
-
-.clawd {
-  display: block;
   overflow: visible;
 }
 
-.clawd__body,
-.clawd__lids {
-  fill: var(--clay);
+.stitch--ink {
+  stroke: var(--ink);
 }
 
-.clawd__stem {
-  fill: var(--stem);
+.stitch--thread {
+  stroke: var(--thread);
 }
 
-.clawd__flower {
-  fill: var(--tulip);
+.stitch--blue {
+  stroke: var(--delft);
 }
 
-.clawd__lids {
+.stitch--bloom {
+  stroke: var(--tulip);
+}
+
+.stitch--leaf {
+  stroke: var(--stem);
+}
+
+/* The windmill has its sails in two positions; one shows at a time. */
+.sails--b {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .clawd__lids {
-    animation: blink 5.5s steps(1) infinite;
+  .sails--a {
+    animation: sails 2.4s steps(1) infinite;
   }
 
-  .clawd__arm {
-    animation: wave 0.9s steps(1) infinite;
-  }
-}
-
-@keyframes blink {
-  0%,
-  96% {
-    opacity: 0;
-  }
-
-  97%,
-  100% {
-    opacity: 1;
+  .sails--b {
+    animation: sails 2.4s steps(1) -1.2s infinite;
   }
 }
 
-/* Two-frame pixel animation: the forearm is up, then tucked away. */
-@keyframes wave {
+@keyframes sails {
   0%,
   100% {
     opacity: 1;
@@ -336,8 +326,9 @@ a:hover {
   color: inherit;
 }
 
-.brand__clawd {
-  width: 2.5rem;
+.brand__mark {
+  width: 1.55rem;
+  stroke-width: 3.4;
 }
 
 .brand__tld {
@@ -452,8 +443,9 @@ a:hover {
 
 @media (min-width: 60rem) {
   .hero__grid {
-    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-columns: minmax(0, 1fr) 23rem;
     gap: 4rem;
+    align-items: center;
   }
 }
 
@@ -470,17 +462,23 @@ a:hover {
   font-size: 0.8125rem;
 }
 
-.hello__star {
-  color: var(--clay);
+.hello__mark {
+  color: var(--thread);
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .hero__title {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
+  font-size: clamp(2.75rem, 1.6rem + 5.6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.hero__banner {
-  width: 100%;
-  max-width: 40rem;
+.hero__title em {
+  color: var(--thread);
+  font-style: italic;
 }
 
 .hero .lead {
@@ -488,65 +486,23 @@ a:hover {
 }
 
 .hero .lead,
-.hero .hello {
+.hero .hello,
+.hero__title {
   /* Keep text readable on top of the dotted background. */
   box-shadow: 0 0 0 6px var(--bg);
   background: var(--bg);
 }
 
-.hero__mascot {
-  display: grid;
-  justify-items: center;
+/* The sampler: a piece of embroidery in a frame. */
+.hero__sampler {
+  justify-self: center;
   width: 100%;
-  max-width: 17rem;
-}
-
-.bubble {
-  position: relative;
-  justify-self: start;
-  margin-bottom: 1.1rem;
-  padding: 0.45rem 0.8rem;
-  border: 1.5px solid var(--ink);
+  max-width: 23rem;
+  padding: clamp(0.9rem, 3vw, 1.4rem);
+  border: 3px double var(--ink);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 3px 3px 0 var(--shadow);
-  font-family: var(--mono);
-  font-size: 0.875rem;
-}
-
-.bubble::after {
-  content: "";
-  position: absolute;
-  left: 2.2rem;
-  bottom: -0.5rem;
-  width: 0.8rem;
-  height: 0.8rem;
-  border-right: 1.5px solid var(--ink);
-  border-bottom: 1.5px solid var(--ink);
-  background: var(--surface);
-  transform: rotate(45deg);
-}
-
-.hero__stage {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  padding-inline: 0.5rem;
-  border-bottom: 2px dashed var(--ink);
-}
-
-.hero__clawd {
-  width: clamp(8rem, 30vw, 11rem);
-}
-
-.hero__tulips {
-  color: var(--stem);
-  font-family: var(--mono);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.1;
+  box-shadow: 6px 6px 0 var(--shadow);
 }
 
 .stats {
@@ -1089,8 +1045,9 @@ a:hover {
   color: var(--ink);
 }
 
-.empty__clawd {
-  width: 6rem;
+.empty__motif {
+  flex: none;
+  width: 3rem;
 }
 
 /* ------------------------------------------------------------- page head */
@@ -1101,10 +1058,6 @@ a:hover {
 
 .page-head__title {
   margin-bottom: 1.5rem;
-}
-
-.page-head__banner {
-  max-width: 100%;
 }
 
 .filter {
@@ -1404,11 +1357,21 @@ a:hover {
   padding-top: 0.75rem;
 }
 
-.about__clawd {
-  width: 9rem;
-  margin: 0.5rem auto 0;
-  padding-bottom: 0;
+.about__motif {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
   border-bottom: 2px dashed var(--ink);
+}
+
+.about__motif .motif--tulip {
+  width: 2.6rem;
+}
+
+.about__motif .motif--mill {
+  width: 5.5rem;
 }
 
 .prose {
@@ -1444,10 +1407,11 @@ a:hover {
 }
 
 .prose ul li::before {
-  content: "✻";
+  content: "x";
   position: absolute;
-  left: 0;
-  color: var(--clay);
+  left: 0.15rem;
+  color: var(--thread);
+  font-weight: 700;
   font-family: var(--mono);
   font-size: 0.875em;
 }
@@ -1537,12 +1501,16 @@ a:hover {
 }
 
 .error-page__banner {
-  width: clamp(10rem, 40vw, 16rem);
+  width: clamp(9rem, 36vw, 13rem);
 }
 
-.error-page__clawd {
-  width: clamp(4.5rem, 16vw, 7rem);
-  transform: rotate(-8deg);
+.error-page__bike {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .error-page .actions {
@@ -1572,14 +1540,6 @@ a:hover {
   font-size: 0.8125rem;
   line-height: 1.2;
   user-select: none;
-}
-
-.skyline__clawd {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 3.25rem;
-  transform: translateX(-50%);
 }
 
 .site-footer__body {
@@ -1628,7 +1588,9 @@ a:hover {
 }
 
 .site-footer__colophon span[aria-hidden] {
-  color: var(--clay);
+  color: var(--thread);
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 /* ---------------------------------------------------------------- posters */
@@ -1639,26 +1601,26 @@ a:hover {
 
 .poster {
   --p-bg: #ece5d6;
-  --p-blocks: #d97757;
-  --p-shadow: #1c1a17;
+  --p-thread: #b3492b;
   --p-text: #1c1a17;
-  --p-clawd: #d97757;
+  --p-bloom: #c8334a;
+  --p-leaf: #4d7c4a;
 }
 
 .poster--delft {
   --p-bg: #1f3f93;
-  --p-blocks: #f5f0e6;
-  --p-shadow: #f5a98d;
+  --p-thread: #f5f0e6;
   --p-text: #f5f0e6;
-  --p-clawd: #e58a69;
+  --p-bloom: #f5a98d;
+  --p-leaf: #a9c7a4;
 }
 
 .poster--ink {
   --p-bg: #1c1a17;
-  --p-blocks: #d97757;
-  --p-shadow: #f5f0e6;
+  --p-thread: #e58a69;
   --p-text: #f5f0e6;
-  --p-clawd: #d97757;
+  --p-bloom: #e4576d;
+  --p-leaf: #7fae7b;
 }
 
 .poster__bg {
@@ -1677,13 +1639,20 @@ a:hover {
   fill: #3a362f;
 }
 
-.poster .banner__blocks {
-  fill: var(--p-blocks);
+.poster .stitch {
+  stroke-width: 3;
 }
 
-.poster .banner__shadow {
-  stroke: var(--p-shadow);
-  opacity: 1;
+.poster .stitch--thread {
+  stroke: var(--p-thread);
+}
+
+.poster .stitch--bloom {
+  stroke: var(--p-bloom);
+}
+
+.poster .stitch--leaf {
+  stroke: var(--p-leaf);
 }
 
 .poster__label,
@@ -1704,11 +1673,6 @@ a:hover {
 
 .poster__ground {
   stroke: var(--p-text);
-}
-
-.poster .clawd__body,
-.poster .clawd__lids {
-  fill: var(--p-clawd);
 }
 
 /* ------------------------------------------------------------------ print */

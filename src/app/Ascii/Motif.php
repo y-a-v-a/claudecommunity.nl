@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Ascii;
+
+/**
+ * The stitched pictures used around the site: tulips, a windmill, canal
+ * houses, and the sampler on the home page that combines them. All of them
+ * were drawn for this site, cell by cell, in the grids below.
+ *
+ * Colour codes are those of Stitch: "#" ink, "r" red thread, "b" blue,
+ * "o" bloom, "g" leaf.
+ */
+final class Motif
+{
+    private const TULIP = [
+        'o..o..o',
+        'oo.o.oo',
+        'ooooooo',
+        'ooooooo',
+        '.ooooo.',
+        '..ooo..',
+        '...g...',
+        'g..g..g',
+        'gg.g.gg',
+        '.ggggg.',
+        '...g...',
+    ];
+
+    private const SPRIG = [
+        'o.o.o',
+        'ooooo',
+        'ooooo',
+        '.ooo.',
+        '..g..',
+        'g.g.g',
+        '.ggg.',
+    ];
+
+    /** The windmill without its sails; the hub is at column 5, row 5. */
+    private const MILL = [
+        '...........',
+        '...........',
+        '...........',
+        '...........',
+        '...........',
+        '....b.b....',
+        '....bbb....',
+        '....bbb....',
+        '...bbbbb...',
+        '...bbbbb...',
+        '...bb.bb...',
+        '..bbbbbbb..',
+        '..bbbbbbb..',
+        '..bbbbbbb..',
+        '..bbb.bbb..',
+        '..bbb.bbb..',
+    ];
+
+    /** The sails in two positions, so the stylesheet can make them turn. */
+    private const SAILS = [
+        [
+            '#.........#',
+            '.#.......#.',
+            '..#.....#..',
+            '...#...#...',
+            '....#.#....',
+            '.....#.....',
+            '....#.#....',
+            '...#...#...',
+            '..#.....#..',
+            '.#.......#.',
+            '#.........#',
+        ],
+        [
+            '.....#.....',
+            '.....#.....',
+            '.....#.....',
+            '.....#.....',
+            '.....#.....',
+            '###########',
+            '.....#.....',
+            '.....#.....',
+            '.....#.....',
+            '.....#.....',
+            '.....#.....',
+        ],
+    ];
+
+    private const HOUSE_STEP = [
+        '....b....',
+        '...bbb...',
+        '...bbb...',
+        '..bbbbb..',
+        '..bbbbb..',
+        '.bbbbbbb.',
+        '.bbbbbbb.',
+        'bbbbbbbbb',
+        'bb.bbb.bb',
+        'bb.bbb.bb',
+        'bbbbbbbbb',
+        'bb.bbb.bb',
+        'bb.bbb.bb',
+        'bbbbbbbbb',
+        'bbbbobbbb',
+        'bbbbobbbb',
+    ];
+
+    private const HOUSE_POINT = [
+        '...r...',
+        '..rrr..',
+        '.rrrrr.',
+        'rrrrrrr',
+        'r.rrr.r',
+        'r.rrr.r',
+        'rrrrrrr',
+        'r.rrr.r',
+        'r.rrr.r',
+        'rrrrrrr',
+        'rrr#rrr',
+        'rrr#rrr',
+    ];
+
+    private const HOUSE_BELL = [
+        '..###..',
+        '.#####.',
+        '#######',
+        '#######',
+        '#.###.#',
+        '#######',
+        '#.###.#',
+        '#######',
+        '###o###',
+        '###o###',
+    ];
+
+    /**
+     * A single motif as an <svg> element.
+     *
+     * @param string $name 'tulip', 'sprig' (a small tulip) or 'mill'.
+     * @param string $class Extra CSS class for the <svg> element.
+     * @param string $label Accessible name; empty marks the image as decorative.
+     * @param string $placement Position and size attributes when nested in another SVG.
+     */
+    public static function svg(string $name = 'tulip', string $class = '', string $label = '', string $placement = ''): string
+    {
+        if ($name === 'mill') {
+            return Stitch::svg(self::millLayers(0, 0), 11, 16, trim('motif motif--mill ' . $class), $label, $placement);
+        }
+
+        $grid = $name === 'sprig' ? self::SPRIG : self::TULIP;
+
+        return Stitch::svg(
+            [['grid' => $grid]],
+            strlen($grid[0]),
+            count($grid),
+            trim('motif motif--' . ($name === 'sprig' ? 'sprig' : 'tulip') . ' ' . $class),
+            $label,
+            $placement
+        );
+    }
+
+    /**
+     * The sampler on the home page: a greeting, a row of canal houses with a
+     * windmill and tulips, and the year the meetups started, between two
+     * border bands. Samplers are traditionally signed with a year.
+     */
+    public static function sampler(?int $year = null, string $class = ''): string
+    {
+        $columns = 55;
+        $ground = 30;
+
+        $scene = [
+            [self::HOUSE_STEP, 1],
+            [self::HOUSE_POINT, 11],
+            [self::HOUSE_BELL, 19],
+            [self::MILL, 28],
+            [self::TULIP, 41],
+            [self::SPRIG, 49],
+        ];
+
+        $layers = [
+            ['grid' => self::band($columns), 'y' => 0],
+            self::centred(Banner::grid('WELKOM'), $columns, 5),
+            ['grid' => [substr(str_repeat('##.', $columns), 0, $columns)], 'y' => $ground],
+        ];
+        foreach ($scene as [$grid, $x]) {
+            $layers[] = ['grid' => $grid, 'x' => $x, 'y' => $ground - count($grid)];
+        }
+        array_push($layers, ...self::sailLayers(28, $ground - count(self::MILL)));
+
+        $bottom = $ground + 3;
+        if ($year !== null) {
+            $layers[] = self::centred(Banner::grid('ANNO ' . $year, 'left', 'b'), $columns, $bottom);
+            $bottom += SamplerFont::HEIGHT + 3;
+        }
+        $layers[] = ['grid' => array_reverse(self::band($columns)), 'y' => $bottom];
+
+        return Stitch::svg($layers, $columns, $bottom + 3, trim('sampler ' . $class));
+    }
+
+    /**
+     * A zigzag border band, three rows high.
+     *
+     * @return list<string>
+     */
+    private static function band(int $columns): array
+    {
+        $rows = ['', '', ''];
+        for ($column = 0; $column < $columns; $column++) {
+            $rows[0] .= $column % 4 === 2 ? 'b' : '.';
+            $rows[1] .= $column % 2 === 1 ? 'b' : '.';
+            $rows[2] .= $column % 4 === 0 ? 'b' : '.';
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param list<string> $grid
+     * @return array{grid: list<string>, x: int, y: int}
+     */
+    private static function centred(array $grid, int $columns, int $y): array
+    {
+        return ['grid' => $grid, 'x' => intdiv($columns - strlen($grid[0]), 2), 'y' => $y];
+    }
+
+    /**
+     * @return list<array{grid: list<string>, x: int, y: int, class?: string}>
+     */
+    private static function millLayers(int $x, int $y): array
+    {
+        return [['grid' => self::MILL, 'x' => $x, 'y' => $y], ...self::sailLayers($x, $y)];
+    }
+
+    /**
+     * @return list<array{grid: list<string>, x: int, y: int, class: string}>
+     */
+    private static function sailLayers(int $x, int $y): array
+    {
+        return [
+            ['grid' => self::SAILS[0], 'x' => $x, 'y' => $y, 'class' => 'sails sails--a'],
+            ['grid' => self::SAILS[1], 'x' => $x, 'y' => $y, 'class' => 'sails sails--b'],
+        ];
+    }
+}

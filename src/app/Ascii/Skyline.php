@@ -7,8 +7,8 @@ namespace App\Ascii;
 /**
  * A row of Dutch canal houses, a windmill, a cyclist and some tulips in plain
  * ASCII, for the footer. Built from small sprites placed side by side on a
- * common ground line, so adding or reordering buildings is easy. A clearing
- * in the middle leaves room for Clawd.
+ * common ground line, so adding or reordering buildings is easy. A windmill
+ * between two tulip beds marks the middle.
  */
 final class Skyline
 {
@@ -85,34 +85,35 @@ final class Skyline
         'wide' => ['        '],
     ];
 
-    /** Width of the clearing in the middle of the scene, where Clawd stands. */
-    private const CLEARING = 14;
+    /** The middle of the scene. Its width has to be even, to stay centred. */
+    private const CENTRE = ['gap', 'tulips', 'gap', 'mill', 'gap', 'tulips', 'gap', 'gap'];
 
     private const LEFT = [
         'step', 'neck', 'gap', 'tree', 'gap', 'bike', 'wide', 'low', 'point', 'bell', 'gap',
-        'tulips', 'gap', 'mill', 'gap', 'tulips', 'gap', 'bell', 'neck', 'step', 'point', 'gap', 'tulips',
+        'tulips', 'gap', 'mill', 'gap', 'tulips', 'gap', 'bell', 'neck', 'step', 'point', 'gap', 'tree', 'wide', 'bike',
     ];
 
     private const RIGHT = [
-        'tulips', 'gap', 'point', 'neck', 'low', 'step', 'gap', 'tree', 'wide', 'bike', 'gap',
+        'tree', 'gap', 'point', 'neck', 'low', 'step', 'gap', 'tree', 'wide', 'bike', 'gap',
         'bell', 'point', 'neck', 'gap', 'tulips', 'gap', 'mill', 'gap', 'low', 'step', 'neck', 'bell',
     ];
 
     /**
      * The whole scene as lines of text. Both halves are padded to the same
-     * width, so the clearing is exactly in the middle.
+     * width, so the centre piece is exactly in the middle.
      */
     public static function text(): string
     {
         $height = max(array_map('count', self::SPRITES));
         $left = self::strip(self::LEFT, $height);
         $right = self::strip(self::RIGHT, $height);
+        $centre = self::strip(self::CENTRE, $height);
         $half = max(mb_strlen($left[0]), mb_strlen($right[0]));
 
         $lines = [];
         for ($row = 0; $row < $height; $row++) {
             $lines[] = str_repeat(' ', $half - mb_strlen($left[$row])) . $left[$row]
-                . str_repeat(' ', self::CLEARING)
+                . $centre[$row]
                 . $right[$row] . str_repeat(' ', $half - mb_strlen($right[$row]));
         }
 

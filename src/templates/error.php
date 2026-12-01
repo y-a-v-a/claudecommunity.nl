@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Ascii\Banner;
-use App\Ascii\Clawd;
 
 /**
  * Shown for missing pages and when something breaks.
@@ -18,7 +17,10 @@ use App\Ascii\Clawd;
   <div class="wrap">
     <div class="error-page__art" aria-hidden="true">
       <?= Banner::svg($code, 'error-page__banner') ?>
-      <?= Clawd::svg('idle', 'error-page__clawd') ?>
+      <pre class="error-page__bike">        ?
+   __o
+ _`\&lt;,_
+(_)/ (_)</pre>
     </div>
     <h1 class="detail__title"><?= e($heading) ?></h1>
     <p class="lead"><?= e($message) ?></p>

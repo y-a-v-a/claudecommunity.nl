@@ -8,7 +8,7 @@ use App\Model\Meetup;
 
 /**
  * A generated cover for meetups that have no image of their own: the city in
- * block letters, the date, and Clawd. Drawn as inline SVG in a 16:10 frame.
+ * stitched letters, the date, and a tulip. Drawn as inline SVG in a 16:10 frame.
  */
 final class Poster
 {
@@ -27,15 +27,10 @@ final class Poster
             'x' => 70,
             'y' => 150,
             'width' => self::WIDTH - 140,
-            'height' => 150,
+            'height' => 130,
         ]);
 
-        $clawd = Clawd::svg(
-            $meetup->isUpcoming() ? 'wave' : 'idle',
-            'poster__clawd',
-            '',
-            'x="604" y="342" width="126" height="84" preserveAspectRatio="xMidYMax meet"'
-        );
+        $tulip = Motif::svg('tulip', 'poster__motif', '', 'x="660" y="316" width="70" height="110"');
 
         return sprintf(
             '<svg class="poster poster--%s" viewBox="0 0 %d %d" role="img" aria-label="%s">'
@@ -60,7 +55,7 @@ final class Poster
             e('MEETUP ' . $meetup->startsAt->format('Y')),
             $title,
             e(mb_strtoupper($meetup->startsAt->format('D j M'))),
-            $clawd
+            $tulip
         );
     }
 

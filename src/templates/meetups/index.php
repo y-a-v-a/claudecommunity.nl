@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Ascii\Clawd;
+use App\Ascii\Motif;
 use App\Model\Meetup;
 
 /**
@@ -44,7 +44,7 @@ use App\Model\Meetup;
 
 <?php if ($upcoming === []): ?>
     <div class="empty">
-      <?= Clawd::svg('idle', 'empty__clawd') ?>
+      <?= Motif::svg('tulip', 'empty__motif') ?>
       <p>
         <strong>Nothing planned<?= $city === null ? '' : ' in ' . e($city) ?> right now.</strong>
         New meetups show up here as soon as a date and a venue are set.
