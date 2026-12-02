@@ -1,7 +1,7 @@
 # Shortcuts for the Docker development stack. Run `make` to list them.
 
 .DEFAULT_GOAL := help
-.PHONY: help setup up down restart build logs ps shell mysql migrate seed dump lint check
+.PHONY: help setup up down restart build logs ps shell mysql migrate seed dump lint check stitch
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {sub(/:.*/, "", $$1); printf "  make %-9s %s\n", $$1, $$2}'
@@ -47,4 +47,8 @@ lint: ## Syntax-check all PHP files
 	docker compose exec -T web sh -c 'fail=0; for f in $$(find . -name "*.php"); do out=$$(php -l "$$f" 2>&1) || { echo "$$out"; fail=1; }; done; exit $$fail'
 
 check: lint ## Request every page of the running site and verify the answers
+	docker compose exec -T web php bin/stitch.php lint
 	docker compose exec -T web php bin/check.php
+
+stitch: ## Export stitched artwork as SVG, e.g. make stitch ARGS='text "HALLO" --theme=dark' > hallo.svg
+	@docker compose exec -T web php bin/stitch.php $(ARGS)

@@ -21,7 +21,7 @@ final class Stitch
     public const CELL = 10;
 
     /** Colour codes and the CSS class each one gets (see "stitches" in site.css). */
-    private const COLOURS = [
+    public const COLOURS = [
         '#' => 'ink',
         'r' => 'thread',
         'b' => 'blue',

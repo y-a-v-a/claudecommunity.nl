@@ -1,0 +1,173 @@
+/* Layout of the images made by scripts/cover.py. Sizes are relative to the
+   image, so one stylesheet serves every format. site.css is loaded before
+   this file and provides the fonts. */
+
+.cover {
+  --bg: #f5f0e6;
+  --surface: #fcf9f3;
+  --ink: #1c1a17;
+  --soft: #57524a;
+  --dots: #d6ccb8;
+  --thread: #b3492b;
+  --accent: #d97757;
+  --shadow: #1c1a17;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36vw;
+  gap: 5vw;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0 6vw;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dots) 0.1vw, transparent 0.1vw);
+  background-size: 2vw 2vw;
+  color: var(--ink);
+}
+
+.cover--dark {
+  --bg: #171614;
+  --surface: #201e1b;
+  --ink: #efe9dd;
+  --soft: #aba395;
+  --dots: #3b372f;
+  --thread: #e58a69;
+  --accent: #e08663;
+  --shadow: #8c4a32;
+}
+
+.cover--delft {
+  --bg: #1f3f93;
+  --surface: #1a357d;
+  --ink: #f5f0e6;
+  --soft: #d5dcf2;
+  --dots: #3a5ab0;
+  --thread: #f5a98d;
+  --accent: #f5a98d;
+  --shadow: #122766;
+}
+
+.cover--no-art {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cover__text > * {
+  /* Keep text readable on top of the dotted background. */
+  background: var(--bg);
+}
+
+.cover__kicker {
+  display: inline-block;
+  margin: 0 0 2.6vw;
+  padding: 0.7vw 1.2vw;
+  border: 0.13vw solid var(--accent);
+  border-radius: 0.5vw;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1.85vw;
+  font-weight: 700;
+}
+
+.cover__kicker span {
+  color: var(--thread);
+  letter-spacing: 0.1em;
+}
+
+.cover h1 {
+  margin: 0 0 2.4vw;
+  color: var(--ink);
+  font-size: 7vw;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.cover--long h1 {
+  font-size: 5.2vw;
+}
+
+.cover h1 em {
+  color: var(--thread);
+  font-style: italic;
+}
+
+.cover__lead {
+  margin: 0;
+  color: var(--soft);
+  font-size: 2.25vw;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.cover__meta {
+  margin: 2.4vw 0 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 2vw;
+  font-weight: 700;
+}
+
+.cover__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Like a piece of embroidery in a frame. */
+.cover__art--framed {
+  padding: 2.2vw;
+  border: 0.35vw double var(--ink);
+  border-radius: 0.35vw;
+  background: var(--surface);
+  box-shadow: 0.7vw 0.7vw 0 var(--shadow);
+}
+
+.cover__art--small {
+  justify-self: center;
+  width: 55%;
+}
+
+/* Square and portrait formats: text on top, art below. */
+@media (max-aspect-ratio: 5/4) {
+  .cover {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 6vw;
+    padding: 0 8vw;
+  }
+
+  .cover__kicker {
+    font-size: 2.8vw;
+    margin-bottom: 4vw;
+  }
+
+  .cover h1 {
+    font-size: 11vw;
+    margin-bottom: 3.5vw;
+  }
+
+  .cover--long h1 {
+    font-size: 8vw;
+  }
+
+  .cover__lead {
+    font-size: 3.6vw;
+  }
+
+  .cover__meta {
+    font-size: 3.2vw;
+    margin-top: 3.5vw;
+  }
+
+  .cover__art {
+    justify-self: center;
+    width: 62%;
+  }
+
+  .cover__art--small {
+    width: 30%;
+  }
+}

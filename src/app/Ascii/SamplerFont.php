@@ -60,6 +60,14 @@ final class SamplerFont
     ];
 
     /**
+     * @return array<string, list<string>> Every glyph, by character.
+     */
+    public static function glyphs(): array
+    {
+        return self::GLYPHS;
+    }
+
+    /**
      * One line of text as seven rows of cells, with one empty column between
      * glyphs. Letters are upper-cased, accents are dropped and unsupported
      * characters skipped.

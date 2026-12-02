@@ -1,0 +1,17 @@
+// A drawing for `stitch.php grid`. Lines starting with // are ignored.
+// One character per cell, every row equally wide:
+//   .  empty    #  ink    r  red thread    b  blue    o  bloom    g  leaf
+//
+// Render:  make -s stitch ARGS='grid --ascii' < drawing.txt
+//          make -s stitch ARGS='grid --background --padding=2' < drawing.txt > drawing.svg
+o..o..o
+oo.o.oo
+ooooooo
+ooooooo
+.ooooo.
+..ooo..
+...g...
+g..g..g
+gg.g.gg
+.ggggg.
+...g...

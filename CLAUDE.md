@@ -37,6 +37,8 @@ hosting at oni.nl. See README.md for setup, pages, data model and layout.
   no logos or wordmarks, no block-letter banner in the style of the Claude
   Code terminal, and do not draw the word "Claude" as artwork (plain text
   only). New motifs should be Dutch or community themed.
+- For any new visual asset (motif, lettering, poster, cover or social image)
+  use the `cross-stitch` skill in `.claude/skills/cross-stitch`.
 - The site must stay visibly a community project, not an Anthropic property;
   the footer disclaimer stays.
 

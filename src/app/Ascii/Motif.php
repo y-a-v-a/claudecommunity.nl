@@ -14,49 +14,148 @@ namespace App\Ascii;
  */
 final class Motif
 {
-    private const TULIP = [
-        'o..o..o',
-        'oo.o.oo',
-        'ooooooo',
-        'ooooooo',
-        '.ooooo.',
-        '..ooo..',
-        '...g...',
-        'g..g..g',
-        'gg.g.gg',
-        '.ggggg.',
-        '...g...',
+    /**
+     * Every motif by name. To add one, add its grid here; it is then available
+     * through svg(), on the contact sheet and in bin/stitch.php.
+     * The windmill is stored without its sails; the hub is at column 5, row 5.
+     *
+     * @var array<string, list<string>>
+     */
+    private const MOTIFS = [
+        'tulip' => [
+            'o..o..o',
+            'oo.o.oo',
+            'ooooooo',
+            'ooooooo',
+            '.ooooo.',
+            '..ooo..',
+            '...g...',
+            'g..g..g',
+            'gg.g.gg',
+            '.ggggg.',
+            '...g...',
+        ],
+        'sprig' => [
+            'o.o.o',
+            'ooooo',
+            'ooooo',
+            '.ooo.',
+            '..g..',
+            'g.g.g',
+            '.ggg.',
+        ],
+        'mill' => [
+            '...........',
+            '...........',
+            '...........',
+            '...........',
+            '...........',
+            '....b.b....',
+            '....bbb....',
+            '....bbb....',
+            '...bbbbb...',
+            '...bbbbb...',
+            '...bb.bb...',
+            '..bbbbbbb..',
+            '..bbbbbbb..',
+            '..bbbbbbb..',
+            '..bbb.bbb..',
+            '..bbb.bbb..',
+        ],
+        'house-step' => [
+            '....b....',
+            '...bbb...',
+            '...bbb...',
+            '..bbbbb..',
+            '..bbbbb..',
+            '.bbbbbbb.',
+            '.bbbbbbb.',
+            'bbbbbbbbb',
+            'bb.bbb.bb',
+            'bb.bbb.bb',
+            'bbbbbbbbb',
+            'bb.bbb.bb',
+            'bb.bbb.bb',
+            'bbbbbbbbb',
+            'bbbbobbbb',
+            'bbbbobbbb',
+        ],
+        'house-point' => [
+            '...r...',
+            '..rrr..',
+            '.rrrrr.',
+            'rrrrrrr',
+            'r.rrr.r',
+            'r.rrr.r',
+            'rrrrrrr',
+            'r.rrr.r',
+            'r.rrr.r',
+            'rrrrrrr',
+            'rrr#rrr',
+            'rrr#rrr',
+        ],
+        'house-bell' => [
+            '..###..',
+            '.#####.',
+            '#######',
+            '#######',
+            '#.###.#',
+            '#######',
+            '#.###.#',
+            '#######',
+            '###o###',
+            '###o###',
+        ],
+        'bridge' => [
+            '.#.#.#.#.#.#.#.#.#.#.#.',
+            'rrrrrrrrrrrrrrrrrrrrrrr',
+            'rrr...rrrr...rrrr...rrr',
+            'rr.....rr.....rr.....rr',
+            'rr.....rr.....rr.....rr',
+            'bb.bb.bb.bb.bb.bb.bb.bb',
+            '.bb.bb.bb.bb.bb.bb.bb.b',
+        ],
+        'heart' => [
+            '.oo.oo.',
+            'ooooooo',
+            'ooooooo',
+            '.ooooo.',
+            '..ooo..',
+            '...o...',
+        ],
+        'bubble' => [
+            '.bbbbbbbbb.',
+            'b.........b',
+            'b.r.r.r.r.b',
+            'b.........b',
+            '.bbbbbbbbb.',
+            '...bb......',
+            '..bb.......',
+            '..b........',
+        ],
+        'cup' => [
+            '..r..r...',
+            '.r..r....',
+            '..r..r...',
+            '.........',
+            'bbbbbbb..',
+            'bbbbbbbbb',
+            'bbbbbbb.b',
+            'bbbbbbbbb',
+            '.bbbbb...',
+            '#########',
+        ],
+        'crown' => [
+            'o..o..o',
+            '#.#.#.#',
+            '#######',
+            '#o#o#o#',
+            '#######',
+        ],
     ];
 
-    private const SPRIG = [
-        'o.o.o',
-        'ooooo',
-        'ooooo',
-        '.ooo.',
-        '..g..',
-        'g.g.g',
-        '.ggg.',
-    ];
-
-    /** The windmill without its sails; the hub is at column 5, row 5. */
-    private const MILL = [
-        '...........',
-        '...........',
-        '...........',
-        '...........',
-        '...........',
-        '....b.b....',
-        '....bbb....',
-        '....bbb....',
-        '...bbbbb...',
-        '...bbbbb...',
-        '...bb.bb...',
-        '..bbbbbbb..',
-        '..bbbbbbb..',
-        '..bbbbbbb..',
-        '..bbb.bbb..',
-        '..bbb.bbb..',
-    ];
+    /** Width of the home page sampler, in cells. */
+    private const SAMPLER_WIDTH = 55;
 
     /** The sails in two positions, so the stylesheet can make them turn. */
     private const SAILS = [
@@ -88,107 +187,83 @@ final class Motif
         ],
     ];
 
-    private const HOUSE_STEP = [
-        '....b....',
-        '...bbb...',
-        '...bbb...',
-        '..bbbbb..',
-        '..bbbbb..',
-        '.bbbbbbb.',
-        '.bbbbbbb.',
-        'bbbbbbbbb',
-        'bb.bbb.bb',
-        'bb.bbb.bb',
-        'bbbbbbbbb',
-        'bb.bbb.bb',
-        'bb.bbb.bb',
-        'bbbbbbbbb',
-        'bbbbobbbb',
-        'bbbbobbbb',
-    ];
+    /**
+     * @return list<string> The names svg() accepts.
+     */
+    public static function names(): array
+    {
+        return array_keys(self::MOTIFS);
+    }
 
-    private const HOUSE_POINT = [
-        '...r...',
-        '..rrr..',
-        '.rrrrr.',
-        'rrrrrrr',
-        'r.rrr.r',
-        'r.rrr.r',
-        'rrrrrrr',
-        'r.rrr.r',
-        'r.rrr.r',
-        'rrrrrrr',
-        'rrr#rrr',
-        'rrr#rrr',
-    ];
+    /**
+     * The layers of a motif, for Stitch::svg(). The windmill gets its sails.
+     *
+     * @return list<array{grid: list<string>, x?: int, y?: int, class?: string}>
+     */
+    public static function layers(string $name): array
+    {
+        $grid = self::MOTIFS[$name] ?? throw new \InvalidArgumentException("Unknown motif '$name'.");
 
-    private const HOUSE_BELL = [
-        '..###..',
-        '.#####.',
-        '#######',
-        '#######',
-        '#.###.#',
-        '#######',
-        '#.###.#',
-        '#######',
-        '###o###',
-        '###o###',
-    ];
+        return $name === 'mill' ? [['grid' => $grid], ...self::sailLayers(0, 0)] : [['grid' => $grid]];
+    }
 
     /**
      * A single motif as an <svg> element.
      *
-     * @param string $name 'tulip', 'sprig' (a small tulip) or 'mill'.
+     * @param string $name One of names(), for example 'tulip', 'sprig' (a small tulip) or 'mill'.
      * @param string $class Extra CSS class for the <svg> element.
      * @param string $label Accessible name; empty marks the image as decorative.
      * @param string $placement Position and size attributes when nested in another SVG.
      */
     public static function svg(string $name = 'tulip', string $class = '', string $label = '', string $placement = ''): string
     {
-        if ($name === 'mill') {
-            return Stitch::svg(self::millLayers(0, 0), 11, 16, trim('motif motif--mill ' . $class), $label, $placement);
-        }
+        $layers = self::layers($name);
+        $grid = $layers[0]['grid'];
 
-        $grid = $name === 'sprig' ? self::SPRIG : self::TULIP;
-
-        return Stitch::svg(
-            [['grid' => $grid]],
-            strlen($grid[0]),
-            count($grid),
-            trim('motif motif--' . ($name === 'sprig' ? 'sprig' : 'tulip') . ' ' . $class),
-            $label,
-            $placement
-        );
+        return Stitch::svg($layers, strlen($grid[0]), count($grid), trim('motif motif--' . $name . ' ' . $class), $label, $placement);
     }
 
     /**
      * The sampler on the home page: a greeting, a row of canal houses with a
      * windmill and tulips, and the year the meetups started, between two
      * border bands. Samplers are traditionally signed with a year.
+     *
+     * @param string $greeting The word on top; nine letters fit at most.
      */
-    public static function sampler(?int $year = null, string $class = ''): string
+    public static function sampler(?int $year = null, string $class = '', string $greeting = 'WELKOM'): string
     {
-        $columns = 55;
+        $layers = self::samplerLayers($year, $greeting);
+        $last = $layers[count($layers) - 1];
+
+        return Stitch::svg($layers, self::SAMPLER_WIDTH, $last['y'] + count($last['grid']), trim('sampler ' . $class));
+    }
+
+    /**
+     * @return list<array{grid: list<string>, x?: int, y?: int, class?: string}> The last layer is the bottom band.
+     */
+    public static function samplerLayers(?int $year = null, string $greeting = 'WELKOM'): array
+    {
+        $columns = self::SAMPLER_WIDTH;
         $ground = 30;
 
         $scene = [
-            [self::HOUSE_STEP, 1],
-            [self::HOUSE_POINT, 11],
-            [self::HOUSE_BELL, 19],
-            [self::MILL, 28],
-            [self::TULIP, 41],
-            [self::SPRIG, 49],
+            [self::MOTIFS['house-step'], 1],
+            [self::MOTIFS['house-point'], 11],
+            [self::MOTIFS['house-bell'], 19],
+            [self::MOTIFS['mill'], 28],
+            [self::MOTIFS['tulip'], 41],
+            [self::MOTIFS['sprig'], 49],
         ];
 
         $layers = [
             ['grid' => self::band($columns), 'y' => 0],
-            self::centred(Banner::grid('WELKOM'), $columns, 5),
+            self::centred(Banner::grid($greeting), $columns, 5),
             ['grid' => [substr(str_repeat('##.', $columns), 0, $columns)], 'y' => $ground],
         ];
         foreach ($scene as [$grid, $x]) {
             $layers[] = ['grid' => $grid, 'x' => $x, 'y' => $ground - count($grid)];
         }
-        array_push($layers, ...self::sailLayers(28, $ground - count(self::MILL)));
+        array_push($layers, ...self::sailLayers(28, $ground - count(self::MOTIFS['mill'])));
 
         $bottom = $ground + 3;
         if ($year !== null) {
@@ -197,7 +272,7 @@ final class Motif
         }
         $layers[] = ['grid' => array_reverse(self::band($columns)), 'y' => $bottom];
 
-        return Stitch::svg($layers, $columns, $bottom + 3, trim('sampler ' . $class));
+        return $layers;
     }
 
     /**
@@ -224,14 +299,6 @@ final class Motif
     private static function centred(array $grid, int $columns, int $y): array
     {
         return ['grid' => $grid, 'x' => intdiv($columns - strlen($grid[0]), 2), 'y' => $y];
-    }
-
-    /**
-     * @return list<array{grid: list<string>, x: int, y: int, class?: string}>
-     */
-    private static function millLayers(int $x, int $y): array
-    {
-        return [['grid' => self::MILL, 'x' => $x, 'y' => $y], ...self::sailLayers($x, $y)];
     }
 
     /**

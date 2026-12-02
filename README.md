@@ -119,6 +119,7 @@ applied somewhere; add a new one.
 ├── docker/php/               PHP + Apache image, virtual host, dev php.ini
 ├── data/mysql/               MySQL data files (created on first start, git-ignored)
 ├── Makefile                  shortcuts, run `make` to list them
+├── .claude/skills/           Claude Code skill for making artwork in the site's style
 └── src/                      everything that gets deployed
     ├── public/               the web root, and the only directory served
     │   ├── index.php         front controller and routes
@@ -133,7 +134,7 @@ applied somewhere; add a new one.
     │   └── Support/          config, database connection, router, helpers
     ├── templates/            page templates and partials
     ├── database/             migrations and seed data
-    ├── bin/                  command line scripts: migrate.php, check.php
+    ├── bin/                  command line scripts: migrate.php, check.php, stitch.php
     └── config/               config.example.php for production
 ```
 
@@ -179,6 +180,11 @@ anthropic.com and claude.com:
   (`App\Ascii\Motif`), appear in the header, the sampler on the home page,
   posters and the about page. The footer has a skyline typed in plain ASCII
   (`App\Ascii\Skyline`).
+- **Making more of it.** `make stitch ARGS='…'` exports lettering and motifs
+  as stand-alone SVG (run `make -s stitch` for the manual). The Claude Code
+  skill in [`.claude/skills/cross-stitch`](.claude/skills/cross-stitch)
+  describes the style and has scripts for PNGs and cover images; ask Claude
+  Code for "a Luma cover for the Utrecht meetup" and it will use it.
 - **What is deliberately absent.** Clawd (the Claude Code mascot), the Claude
   spark, the block-letter banner of the Claude Code terminal, and the word
   "Claude" set as artwork. The name only appears as ordinary text.
@@ -224,6 +230,7 @@ All ports are bound to `127.0.0.1`, so nothing is reachable from the network.
 | `make migrate` | apply new database migrations                             |
 | `make seed`    | load or refresh the seed data                             |
 | `make check`   | syntax-check the PHP and request every page of the site   |
+| `make stitch`  | export stitched artwork, e.g. `ARGS='motif tulip'`        |
 | `make logs`    | follow the logs of all containers                         |
 | `make shell`   | open a shell in the web container                         |
 | `make mysql`   | open a MySQL prompt on the development database           |
