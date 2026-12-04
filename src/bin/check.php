@@ -43,7 +43,11 @@ $expectations = [
     '/ambassadors/no-such-person' => [404, 'wandered off'],
     // Odd paths must never be routed or echoed into a redirect.
     '/%5Cevil.example/' => [404, 'wandered off'],
-    '//evil.example/' => [404, 'wandered off'],
+    // Some proxies (the one at oni.nl, for example) collapse the double slash
+    // before the site sees it, which turns this into an ordinary trailing-slash
+    // redirect. Either answer is fine, as long as a redirect stays on the site
+    // (checked for every redirect below).
+    '//evil.example/' => [[404, 301], ''],
     '/meetups%0A' => [404, 'wandered off'],
     '/assets' => [404, 'wandered off'],
 ];
@@ -70,10 +74,17 @@ foreach ($expectations as $path => [$status, $needle]) {
         : ($http_response_header ?? []);
     preg_match('#^HTTP/\S+ (\d{3})#', $headers[0] ?? '', $matches);
     $actual = (int) ($matches[1] ?? 0);
+    $location = null;
+    foreach ($headers as $header) {
+        if (stripos($header, 'Location:') === 0) {
+            $location = trim(substr($header, 9));
+        }
+    }
 
     $problem = match (true) {
         $body === false => 'no response',
-        $actual !== $status => "status $actual, expected $status",
+        !in_array($actual, (array) $status, true) => "status $actual, expected " . implode(' or ', (array) $status),
+        $location !== null && preg_match('#^/(?![/\\\\])#', $location) !== 1 => "redirect leaves the site: $location",
         $needle !== '' && !str_contains($body, $needle) => "missing text \"$needle\"",
         preg_match('#<b>(Warning|Notice|Deprecated|Fatal error)</b>#', $body) === 1 => 'PHP error in output',
         default => null,

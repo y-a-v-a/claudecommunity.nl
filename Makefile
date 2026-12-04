@@ -1,7 +1,7 @@
 # Shortcuts for the Docker development stack. Run `make` to list them.
 
 .DEFAULT_GOAL := help
-.PHONY: help setup up down restart build logs ps shell mysql migrate seed dump lint check stitch
+.PHONY: help setup up down restart build logs ps shell mysql migrate seed dump lint check stitch deploy
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {sub(/:.*/, "", $$1); printf "  make %-9s %s\n", $$1, $$2}'
@@ -52,3 +52,6 @@ check: lint ## Request every page of the running site and verify the answers
 
 stitch: ## Export stitched artwork as SVG, e.g. make stitch ARGS='text "HALLO" --theme=dark' > hallo.svg
 	@docker compose exec -T web php bin/stitch.php $(ARGS)
+
+deploy: ## Upload the site to oni.nl, apply migrations and seeds, and check the live pages
+	@sh scripts/deploy.sh

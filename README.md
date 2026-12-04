@@ -119,6 +119,7 @@ applied somewhere; add a new one.
 ├── docker/php/               PHP + Apache image, virtual host, dev php.ini
 ├── data/mysql/               MySQL data files (created on first start, git-ignored)
 ├── Makefile                  shortcuts, run `make` to list them
+├── scripts/deploy.sh         upload to the hosting account (`make deploy`)
 ├── .claude/skills/           Claude Code skill for making artwork in the site's style
 └── src/                      everything that gets deployed
     ├── public/               the web root, and the only directory served
@@ -235,33 +236,63 @@ All ports are bound to `127.0.0.1`, so nothing is reachable from the network.
 | `make shell`   | open a shell in the web container                         |
 | `make mysql`   | open a MySQL prompt on the development database           |
 | `make dump`    | write a gzipped database dump to `./backups`              |
+| `make deploy`  | upload the site to oni.nl and update its database         |
 
 ## Deployment
 
-Not automated yet. The site needs PHP 8.1 or newer with the `pdo_mysql` and
-`intl` extensions, and MySQL 8 or MariaDB 10.4 or newer.
+The site runs on shared hosting at oni.nl: Apache behind a Varnish proxy,
+PHP 8.5 (FPM) and SSH access. Deploy with:
 
-1. Upload the contents of `src/` to the server.
-2. Point the domain's document root at the `public` directory. If the host
-   only offers a fixed folder such as `public_html`, upload the contents of
-   `public/` there, put the other directories next to it, and adjust the one
-   `require` path at the top of `index.php`.
-3. Copy `config/config.example.php` to `config/config.php` and fill in the
-   database credentials from the hosting control panel.
-4. Create the tables and load the data: run `php bin/migrate.php` and
-   `php bin/migrate.php seed` over SSH, or import the files from
-   `database/migrations` and then `database/seeds` through phpMyAdmin.
+```sh
+make deploy
+```
 
-If every page returns a "500 Internal Server Error" right after uploading,
-the host probably does not allow `Options` in `.htaccess`; remove the
-`Options -Indexes` line from `public/.htaccess`.
+This uploads the working tree with `rsync` over SSH (so commit first, and run
+`make check`), applies new migrations, reloads the seed data and then
+requests every page of the live site. It is safe to repeat. See
+[`scripts/deploy.sh`](scripts/deploy.sh); the destination can be overridden
+with `DEPLOY_HOST`, `DEPLOY_PATH` and `SITE_URL`.
+
+The hosting account has a fixed layout: `~/DOMAIN/HTML` is the web root and
+the rest of `~/DOMAIN` is private. The deploy maps `src/` onto it:
+
+```
+~/DOMAIN/
+├── HTML/                 contents of src/public (served)
+├── public -> HTML        symlink, so the code finds its assets
+├── app/ bin/ database/ templates/
+├── config/config.php     database credentials; only exists on the server
+└── logs/                 access.log and error.log, written by the host
+```
+
+### Configuration on the server
+
+`~/DOMAIN/config/config.php` holds the database credentials from the oni.nl
+control panel. The first deploy creates it from `config.example.php`; it is
+never uploaded, overwritten or committed. To edit it:
+
+```sh
+ssh -t claudecommunitynl@ssh.oni.nl nano /shared/usr/claudecommunitynl/DOMAIN/config/config.php
+```
+
+Until its `db` section is filled in, the deploy stops after uploading and the
+site answers "Back in a moment" (503).
+
+### Good to know
+
+- `.htaccess` redirects `www.` and plain http to `https://claudecommunity.nl`.
+- Varnish may keep serving a page for a minute or two after a deploy.
+- PHP errors on the live site end up in `~/DOMAIN/logs/error.log`.
+- On another host: upload `src/`, point the document root at `public` (or
+  mirror the layout above), create `config/config.php`, and run
+  `php bin/migrate.php` and `php bin/migrate.php seed`. If every page returns
+  a 500 right after uploading, the host probably does not allow `Options` in
+  `.htaccess`; remove the `Options -Indexes` line.
 
 Still open:
 
-- The PHP and MySQL versions used locally (both 8.4) have not been checked
-  against what oni.nl offers. Set `PHP_VERSION` and `MYSQL_VERSION` in `.env`
-  to match once the hosting package is known.
-- How files get to the server: SFTP, Git-based deploy or a CI job.
+- Local development uses PHP 8.4 and MySQL 8.4; the server runs PHP 8.5. Set
+  `PHP_VERSION` in `.env` to match if a difference ever shows up.
 - An admin screen, so ambassadors can add their own meetups without touching
   the database.
 
