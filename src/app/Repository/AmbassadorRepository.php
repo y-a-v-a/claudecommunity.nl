@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Model\Ambassador;
+use App\Model\Role;
 use App\Support\Database;
 
 final class AmbassadorRepository
 {
     private const SELECT = <<<'SQL'
-        SELECT a.*, (SELECT COUNT(*) FROM meetup_ambassador ma WHERE ma.ambassador_id = a.id) AS meetup_count
+        SELECT a.*, (
+            SELECT COUNT(*) FROM meetup_ambassador ma WHERE ma.ambassador_id = a.id AND ma.role = 'host'
+        ) AS meetup_count
         FROM ambassadors a
         SQL;
 
@@ -42,10 +45,11 @@ final class AmbassadorRepository
     }
 
     /**
-     * Ambassadors per meetup, in the order stored for that meetup.
+     * Ambassadors per meetup, split by what they did there, in the order
+     * stored for that meetup.
      *
      * @param list<int> $meetupIds
-     * @return array<int, list<Ambassador>>
+     * @return array<int, array{hosts: list<Ambassador>, speakers: list<Ambassador>}>
      */
     public function forMeetups(array $meetupIds): array
     {
@@ -55,7 +59,7 @@ final class AmbassadorRepository
 
         $placeholders = implode(',', array_fill(0, count($meetupIds), '?'));
         $statement = $this->database->pdo()->prepare(
-            "SELECT ma.meetup_id, a.*
+            "SELECT ma.meetup_id, ma.role, a.*
              FROM meetup_ambassador ma
              JOIN ambassadors a ON a.id = ma.ambassador_id
              WHERE ma.meetup_id IN ($placeholders)
@@ -65,7 +69,9 @@ final class AmbassadorRepository
 
         $grouped = [];
         foreach ($statement->fetchAll() as $row) {
-            $grouped[(int) $row['meetup_id']][] = Ambassador::fromRow($row);
+            $grouped[(int) $row['meetup_id']] ??= ['hosts' => [], 'speakers' => []];
+            $key = $row['role'] === Role::SPEAKER ? 'speakers' : 'hosts';
+            $grouped[(int) $row['meetup_id']][$key][] = Ambassador::fromRow($row);
         }
 
         return $grouped;

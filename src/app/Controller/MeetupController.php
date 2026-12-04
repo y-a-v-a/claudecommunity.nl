@@ -137,7 +137,7 @@ final class MeetupController
                     'name' => $ambassador->name,
                     'url' => $this->view->absoluteUrl($ambassador->url()),
                 ],
-                $meetup->ambassadors
+                $meetup->hosts
             ),
             'url' => $this->view->absoluteUrl($meetup->url()),
         ];

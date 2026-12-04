@@ -26,6 +26,6 @@ $heading ??= 'h3';
     </p>
     <<?= $heading ?> class="meetup-card__title"><a href="<?= e($meetup->url()) ?>"><?= e($meetup->title) ?></a></<?= $heading ?>>
     <p class="meetup-card__summary"><?= e($meetup->summary) ?></p>
-    <?= partial('people', ['ambassadors' => $meetup->ambassadors]) ?>
+    <?= partial('people', ['ambassadors' => $meetup->hosts]) ?>
   </div>
 </article>

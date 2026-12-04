@@ -13,7 +13,7 @@ final class Ambassador
         public readonly ?string $linkedinUrl,
         public readonly string $discipline,
         public readonly string $city,
-        /** Number of meetups this ambassador was involved in, when it was queried. */
+        /** Number of meetups this ambassador hosted, when it was queried. */
         public readonly ?int $meetupCount = null,
     ) {
     }

@@ -51,10 +51,16 @@ $upcoming = $meetup->isUpcoming();
             <dt>where</dt>
             <dd><?= e($meetup->location) ?><br><?= e($meetup->city) ?></dd>
           </div>
-<?php if ($meetup->ambassadors !== []): ?>
+<?php if ($meetup->hosts !== []): ?>
           <div>
-            <dt><?= count($meetup->ambassadors) === 1 ? 'ambassador' : 'ambassadors' ?></dt>
-            <dd><?= partial('people', ['ambassadors' => $meetup->ambassadors]) ?></dd>
+            <dt>hosted by</dt>
+            <dd><?= partial('people', ['ambassadors' => $meetup->hosts, 'label' => 'Ambassadors hosting']) ?></dd>
+          </div>
+<?php endif; ?>
+<?php if ($meetup->speakers !== []): ?>
+          <div>
+            <dt><?= count($meetup->speakers) === 1 ? 'guest speaker' : 'guest speakers' ?></dt>
+            <dd><?= partial('people', ['ambassadors' => $meetup->speakers, 'label' => 'Ambassadors speaking as a guest']) ?></dd>
           </div>
 <?php endif; ?>
         </dl>

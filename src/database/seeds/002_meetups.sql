@@ -121,26 +121,43 @@ ON DUPLICATE KEY UPDATE
     ends_at   = VALUES(ends_at),
     summary   = VALUES(summary);
 
--- Vincent Bruijn hosted or co-hosted every meetup so far.
-INSERT IGNORE INTO meetup_ambassador (meetup_id, ambassador_id, position)
-SELECT m.id, a.id, 0
+-- Who did what. role is 'host' for the ambassadors who organised a meetup
+-- and 'speaker' for an ambassador who gave a talk at someone else's meetup;
+-- position orders the names within a meetup. Running this again updates role
+-- and position of existing links. It never removes a link: to take someone
+-- off a meetup, delete the row from meetup_ambassador as well.
+
+-- Vincent Bruijn hosted or co-hosted these.
+INSERT INTO meetup_ambassador (meetup_id, ambassador_id, role, position)
+SELECT m.id, a.id, 'host', 0
 FROM meetups m
 JOIN ambassadors a ON a.slug = 'vincent-bruijn'
 WHERE m.slug IN (
     '2025-12-11-amsterdam', '2026-02-19-amsterdam', '2026-03-27-groningen',
     '2026-04-03-amsterdam', '2026-05-06-enschede', '2026-05-20-eindhoven',
-    '2026-06-18-amsterdam', '2026-09-10-eindhoven', '2026-10-09-amsterdam',
-    '2026-10-29-amsterdam', '2026-11-19-eindhoven', '2026-12-09-amsterdam'
-);
+    '2026-06-18-amsterdam', '2026-09-10-eindhoven', '2026-10-29-amsterdam',
+    '2026-11-19-eindhoven', '2026-12-09-amsterdam'
+)
+ON DUPLICATE KEY UPDATE role = VALUES(role), position = VALUES(position);
 
-INSERT IGNORE INTO meetup_ambassador (meetup_id, ambassador_id, position)
-SELECT m.id, a.id, 1
+INSERT INTO meetup_ambassador (meetup_id, ambassador_id, role, position)
+SELECT m.id, a.id, 'host', 1
 FROM meetups m
 JOIN ambassadors a ON a.slug = 'rogier-muller'
-WHERE m.slug IN ('2026-02-19-amsterdam', '2026-04-03-amsterdam');
+WHERE m.slug IN ('2026-02-19-amsterdam', '2026-04-03-amsterdam')
+ON DUPLICATE KEY UPDATE role = VALUES(role), position = VALUES(position);
 
-INSERT IGNORE INTO meetup_ambassador (meetup_id, ambassador_id, position)
-SELECT m.id, a.id, 1
+-- John Ferguson hosted this one; Vincent Bruijn was invited to give a talk.
+INSERT INTO meetup_ambassador (meetup_id, ambassador_id, role, position)
+SELECT m.id, a.id, 'host', 0
 FROM meetups m
 JOIN ambassadors a ON a.slug = 'john-ferguson'
-WHERE m.slug IN ('2026-10-09-amsterdam');
+WHERE m.slug IN ('2026-10-09-amsterdam')
+ON DUPLICATE KEY UPDATE role = VALUES(role), position = VALUES(position);
+
+INSERT INTO meetup_ambassador (meetup_id, ambassador_id, role, position)
+SELECT m.id, a.id, 'speaker', 1
+FROM meetups m
+JOIN ambassadors a ON a.slug = 'vincent-bruijn'
+WHERE m.slug IN ('2026-10-09-amsterdam')
+ON DUPLICATE KEY UPDATE role = VALUES(role), position = VALUES(position);

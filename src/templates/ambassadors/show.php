@@ -7,7 +7,8 @@ use App\Model\Meetup;
 
 /**
  * @var Ambassador $ambassador
- * @var list<Meetup> $meetups
+ * @var list<Meetup> $meetups Meetups this ambassador hosted.
+ * @var list<Meetup> $talks Meetups of other ambassadors where this one spoke.
  * @var list<string> $cities
  */
 
@@ -31,11 +32,15 @@ use App\Model\Meetup;
 
     <div class="detail__grid">
       <section class="detail__main" aria-labelledby="their-meetups">
-        <h2 id="their-meetups" class="detail__subtitle">Meetups with <?= e($ambassador->firstName()) ?></h2>
+        <h2 id="their-meetups" class="detail__subtitle">Meetups hosted by <?= e($ambassador->firstName()) ?></h2>
 <?php if ($meetups === []): ?>
         <p class="muted">No meetups yet. Watch this space.</p>
 <?php else: ?>
         <?= partial('timeline', ['meetups' => $meetups]) ?>
+<?php endif; ?>
+<?php if ($talks !== []): ?>
+        <h2 class="detail__subtitle detail__subtitle--next">Guest speaker at</h2>
+        <?= partial('timeline', ['meetups' => $talks]) ?>
 <?php endif; ?>
       </section>
 
@@ -44,7 +49,10 @@ use App\Model\Meetup;
         <dl class="facts facts--stacked">
           <div><dt>focus</dt><dd><?= e($ambassador->discipline) ?></dd></div>
           <div><dt>home base</dt><dd><?= e($ambassador->city) ?></dd></div>
-          <div><dt>meetups</dt><dd><?= e((string) count($meetups)) ?></dd></div>
+          <div><dt>meetups hosted</dt><dd><?= e((string) count($meetups)) ?></dd></div>
+<?php if ($talks !== []): ?>
+          <div><dt>guest talks</dt><dd><?= e((string) count($talks)) ?></dd></div>
+<?php endif; ?>
 <?php if ($cities !== []): ?>
           <div><dt>seen in</dt><dd><?= e(implode(', ', $cities)) ?></dd></div>
 <?php endif; ?>

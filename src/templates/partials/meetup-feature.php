@@ -31,7 +31,7 @@ $eager ??= false;
       <div><dt>where</dt><dd><?= e($meetup->location) ?>, <?= e($meetup->city) ?></dd></div>
     </dl>
     <p class="feature__summary"><?= e($meetup->summary) ?></p>
-    <?= partial('people', ['ambassadors' => $meetup->ambassadors]) ?>
+    <?= partial('people', ['ambassadors' => $meetup->hosts]) ?>
     <p class="actions">
 <?php if ($meetup->lumaUrl !== null): ?>
       <a class="button" href="<?= e($meetup->lumaUrl) ?>" rel="noopener">Register on Luma <span aria-hidden="true">↗</span></a>

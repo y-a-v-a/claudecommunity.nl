@@ -50,7 +50,7 @@ stays in place.
 | `/meetups?city=…`       | The same, for one city                                     |
 | `/meetups/{slug}`       | One meetup                                                 |
 | `/ambassadors`          | All ambassadors                                            |
-| `/ambassadors/{slug}`   | One ambassador and the meetups they were involved in       |
+| `/ambassadors/{slug}`   | One ambassador, the meetups they hosted and spoke at       |
 | `/about`                | What the community is and how to join in                   |
 | `/meetups.ics`          | Calendar feed of upcoming meetups                          |
 | `/sitemap.xml`          | Sitemap for search engines                                 |
@@ -85,7 +85,12 @@ Two kinds of records and a link between them. The schema is in
 | `city`         | Home base                                            |
 
 **Involvement** (`meetup_ambassador`) connects a meetup to the ambassadors
-involved in it; `position` sets their order on the page.
+involved in it. `role` says what they did: `host` for the ambassadors who
+organised the meetup, `speaker` for an ambassador who gave a talk at a meetup
+someone else organised. Hosts get the credit: they are shown on the meetup
+cards and the meetup counts towards their total. A guest speaker is listed
+separately on the meetup page and on their own page. `position` sets the
+order of the names.
 
 Whether a meetup counts as upcoming or past follows from its date, so nothing
 needs to be changed after an event has taken place.
@@ -99,7 +104,9 @@ screen yet.
 - **In the repository:** the current ambassadors and meetups live in
   [`src/database/seeds`](src/database/seeds). Edit those files and run
   `make seed`. Seeds match rows on `slug`, so running them again updates
-  existing rows instead of duplicating them.
+  existing rows instead of duplicating them. Who hosted and who spoke is at
+  the bottom of `002_meetups.sql`; running it again updates roles, but never
+  removes someone from a meetup.
 - **Images:** put a 16:10 picture (1280 × 800 works well, WebP or JPEG) in
   `src/public/assets/meetups` and store its file name in the `image` column.
   Meetups without an image get a generated poster with the city in stitched letters.

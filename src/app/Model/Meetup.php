@@ -9,7 +9,8 @@ use DateTimeImmutable;
 final class Meetup
 {
     /**
-     * @param list<Ambassador> $ambassadors
+     * @param list<Ambassador> $hosts Ambassadors who organised the meetup.
+     * @param list<Ambassador> $speakers Ambassadors who gave a talk as a guest.
      */
     public function __construct(
         public readonly int $id,
@@ -22,15 +23,17 @@ final class Meetup
         public readonly DateTimeImmutable $startsAt,
         public readonly ?DateTimeImmutable $endsAt,
         public readonly string $summary,
-        public readonly array $ambassadors = [],
+        public readonly array $hosts = [],
+        public readonly array $speakers = [],
     ) {
     }
 
     /**
      * @param array<string, mixed> $row
-     * @param list<Ambassador> $ambassadors
+     * @param list<Ambassador> $hosts
+     * @param list<Ambassador> $speakers
      */
-    public static function fromRow(array $row, array $ambassadors = []): self
+    public static function fromRow(array $row, array $hosts = [], array $speakers = []): self
     {
         $lumaUrl = trim((string) ($row['luma_url'] ?? ''));
         $image = trim((string) ($row['image'] ?? ''));
@@ -47,7 +50,8 @@ final class Meetup
             startsAt: new DateTimeImmutable((string) $row['starts_at']),
             endsAt: empty($row['ends_at']) ? null : new DateTimeImmutable((string) $row['ends_at']),
             summary: (string) $row['summary'],
-            ambassadors: $ambassadors,
+            hosts: $hosts,
+            speakers: $speakers,
         );
     }
 

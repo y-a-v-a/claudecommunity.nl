@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Model\Meetup;
+use App\Model\Role;
 use App\Support\Database;
 use DateTimeImmutable;
 
@@ -46,15 +47,17 @@ final class MeetupRepository
     }
 
     /**
-     * Every meetup an ambassador was involved in, the most recent first.
+     * The meetups an ambassador hosted, or spoke at as a guest, the most
+     * recent first.
      *
+     * @param Role::* $role
      * @return list<Meetup>
      */
-    public function forAmbassador(int $ambassadorId): array
+    public function forAmbassador(int $ambassadorId, string $role = Role::HOST): array
     {
         return $this->select(
-            'm.id IN (SELECT meetup_id FROM meetup_ambassador WHERE ambassador_id = :ambassador)',
-            ['ambassador' => $ambassadorId],
+            'm.id IN (SELECT meetup_id FROM meetup_ambassador WHERE ambassador_id = :ambassador AND role = :role)',
+            ['ambassador' => $ambassadorId, 'role' => $role],
             'm.starts_at DESC'
         );
     }
@@ -144,7 +147,11 @@ final class MeetupRepository
         $ambassadors = $this->ambassadors->forMeetups(array_map('intval', array_column($rows, 'id')));
 
         return array_map(
-            static fn (array $row): Meetup => Meetup::fromRow($row, $ambassadors[(int) $row['id']] ?? []),
+            static fn (array $row): Meetup => Meetup::fromRow(
+                $row,
+                $ambassadors[(int) $row['id']]['hosts'] ?? [],
+                $ambassadors[(int) $row['id']]['speakers'] ?? []
+            ),
             $rows
         );
     }
