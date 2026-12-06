@@ -97,16 +97,44 @@ needs to be changed after an event has taken place.
 
 ### Adding or changing content
 
-For now, content is managed in the database directly; there is no admin
-screen yet.
+**All content lives in two SQL files in the repository.** There is no admin
+screen and no CMS, and the database is never edited by hand: it is filled
+from these files, locally by `make seed` and on the live site by every
+`make deploy`.
 
-- **Locally:** use phpMyAdmin at http://localhost:8088, or `make mysql`.
-- **In the repository:** the current ambassadors and meetups live in
-  [`src/database/seeds`](src/database/seeds). Edit those files and run
-  `make seed`. Seeds match rows on `slug`, so running them again updates
-  existing rows instead of duplicating them. Who hosted and who spoke is at
-  the bottom of `002_meetups.sql`; running it again updates roles, but never
-  removes someone from a meetup.
+| File | What is in it |
+| --- | --- |
+| [`src/database/seeds/001_ambassadors.sql`](src/database/seeds/001_ambassadors.sql) | the ambassadors |
+| [`src/database/seeds/002_meetups.sql`](src/database/seeds/002_meetups.sql) | the meetups and, at the bottom, who hosted and who spoke at each |
+
+The routine for any change to a text, date, link, person or meetup:
+
+1. Edit the seed file.
+2. `make seed`, and look at the result on http://localhost:8080.
+3. `make check`, then commit.
+4. `make deploy` to put it on the live site.
+
+How the files behave:
+
+- **Rows are matched on `slug`.** Running a seed again updates the existing
+  row; it never duplicates one. Changing a slug therefore creates a new row
+  and leaves the old one behind (see removing, below).
+- **A new meetup** is one more tuple in the `INSERT INTO meetups` list, plus
+  its slug in the host (and, if any, speaker) statements at the bottom of the
+  file. A meetup without anyone linked to it shows no host.
+- **Seeds never remove anything.** To delete a meetup or an ambassador, to take
+  someone off a meetup or to rename a slug, remove it from the seed file *and*
+  add a small numbered file with the `DELETE` to `src/database/migrations`, so
+  the local and the live database both drop the row on the next
+  `make migrate` or `make deploy`.
+- **Changes made straight in a database do not last.** phpMyAdmin
+  (http://localhost:8088) and `make mysql` are for looking around; the next
+  seed overwrites whatever was changed there, and nothing reaches the live
+  site that way.
+- **Writing the SQL:** double a single quote inside a text (`A''DAM`), end
+  every statement with a semicolon at the end of a line, and keep comments on
+  lines of their own starting with `--`. The loader splits the file on those
+  rules.
 - **Images:** put a 16:10 picture (1280 × 800 works well, WebP or JPEG) in
   `src/public/assets/meetups` and store its file name in the `image` column.
   Meetups without an image get a generated poster with the city in stitched letters.

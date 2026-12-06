@@ -1,8 +1,8 @@
 # claudecommunity.nl
 
 Website for the Dutch Claude Community: meetups (upcoming and track record) and
-the ambassadors who organise them. Plain PHP + MySQL, destined for shared
-hosting at oni.nl. See README.md for setup, pages, data model and layout.
+the ambassadors who organise them. Plain PHP + MySQL on shared hosting at
+oni.nl. See README.md for setup, pages, data model, deployment and layout.
 
 ## Constraints
 
@@ -41,6 +41,37 @@ hosting at oni.nl. See README.md for setup, pages, data model and layout.
   use the `cross-stitch` skill in `.claude/skills/cross-stitch`.
 - The site must stay visibly a community project, not an Anthropic property;
   the footer disclaimer stays.
+
+## Managing content
+
+There is no admin screen or CMS. All content is SQL in the repository, and
+the databases (local and live) are filled from it. A request to add, change
+or remove a meetup, an ambassador, a text, a date or a link means editing
+these files, never the database:
+
+- `src/database/seeds/001_ambassadors.sql`: the ambassadors.
+- `src/database/seeds/002_meetups.sql`: the meetups and, at the bottom, who
+  was `host` and who was `speaker` at each (table `meetup_ambassador`).
+
+Routine: edit the seed file, `make seed`, look at the page locally,
+`make check`, commit, then `make deploy` for the live site (it uploads the
+code, applies migrations and runs the seeds). Deploying and pushing are done
+when the user asks for them.
+
+- Rows are matched on `slug` and updated in place, so seeds are safe to
+  repeat. A changed slug is a new row.
+- Seeds never delete. Removing a meetup, an ambassador or a link, or renaming
+  a slug, also needs a new numbered migration with the `DELETE`, so that both
+  databases drop the row.
+- Do not change data through phpMyAdmin, `make mysql` or SQL over SSH: the
+  next seed overwrites it and the repository no longer tells the truth.
+- `host` is for ambassadors who organised a meetup; an ambassador who only
+  gave a talk at someone else's meetup is `speaker`. Hosts get the credit
+  (cards, counts), so do not list someone as host of a meetup they did not
+  organise.
+- The loader in `src/bin/migrate.php` is a simple splitter: statements end
+  with `;` at the end of a line, comments are whole lines starting with `--`,
+  single quotes in text are doubled.
 
 ## Content and people
 
